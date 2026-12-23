@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "432773092244",
+    "project_id": "bordo-29e6c",
+    "storage_bucket": "bordo-29e6c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:432773092244:android:8044131a3b97e4e114b581",
+        "android_client_info": {
+          "package_name": "com.steurendo.bordo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNnKHaXhVobRhVRmou2slAcpim7h_Htk8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
