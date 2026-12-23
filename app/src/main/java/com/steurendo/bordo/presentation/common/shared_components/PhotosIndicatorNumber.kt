@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
@@ -29,7 +30,10 @@ fun PhotosIndicatorNumber(
         color = Color.Black.copy(alpha = 0.5f),
         border = BorderStroke(1.dp, Color.LightGray)
     ) {
-        Row(modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_extra_small))) {
+        Row(
+            modifier = Modifier.padding(vertical = dimensionResource(R.dimen.padding_extra_small)),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             if (isReferencePhotoIndex)
                 FavoriteIcon(modifier = Modifier.padding(horizontal = dimensionResource(id = R.dimen.padding_extra_small)))
             else
