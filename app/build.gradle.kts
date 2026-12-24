@@ -19,7 +19,11 @@ kotlin {
 
 configure<ApplicationExtension> {
     namespace = "com.steurendo.bordo"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.steurendo.bordo"
@@ -85,6 +89,7 @@ dependencies {
     ksp(libs.androidx.hilt.compiler)
     implementation(libs.com.google.dagger.hilt.android)
     ksp(libs.com.google.dagger.hilt.compiler)
+    ksp(libs.kotlin.metadata.jvm) // TODO: remove when Hilt will depend on a version that supports Kotlin 2.5 metadata.
 
     // Json
     implementation(libs.com.google.code.gson)
