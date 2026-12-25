@@ -9,7 +9,7 @@ import com.steurendo.bordo.data.db.converters.PaddingEffectConverter
 import com.steurendo.bordo.data.db.converters.PhotoConverter
 import com.steurendo.bordo.domain.model.AlbumPhoto
 import com.steurendo.bordo.domain.model.PaddingEffect
-import com.steurendo.bordo.presentation.common.shared_modules.EffectParamsParser
+import com.steurendo.bordo.data.db.serialization.EffectParamsParser
 import java.util.Date
 
 /*

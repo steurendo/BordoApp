@@ -65,10 +65,13 @@ fun BordoNavigator() {
                 }
 
                 is OnboardingDestination -> NavEntry(key) {
-                    OnboardingPage(onClickDone = {
-                        backStack.removeLastOrNull()
-                        backStack.add(HomeDestination)
-                    })
+                    OnboardingPage(
+                        onClickDone = {
+                            backStack.removeLastOrNull()
+                            backStack.add(HomeDestination)
+                        },
+                        vm = hiltViewModel()
+                    )
                 }
 
                 is HomeDestination -> NavEntry(key) {

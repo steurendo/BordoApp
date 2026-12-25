@@ -1,6 +1,7 @@
 package com.steurendo.bordo.data.mapper
 
 import com.steurendo.bordo.data.db.entities.AlbumEntity
+import com.steurendo.bordo.data.db.serialization.EffectParamsParser
 import com.steurendo.bordo.domain.model.Album
 
 fun AlbumEntity.toDomain(): Album = Album(
@@ -9,7 +10,7 @@ fun AlbumEntity.toDomain(): Album = Album(
     referencePhotoIndex = referencePhotoIndex,
     photos = photos,
     paddingEffect = paddingEffect,
-    effectParamsParser = effectParamsParser,
+    effectParams = EffectParamsParser.parseTo(effectParamsParser),
     creationDate = creationDate
 )
 
@@ -19,6 +20,6 @@ fun Album.toData(): AlbumEntity = AlbumEntity(
     referencePhotoIndex = referencePhotoIndex,
     photos = photos,
     paddingEffect = paddingEffect,
-    effectParamsParser = effectParamsParser,
+    effectParamsParser = EffectParamsParser.parseFrom(effectParams),
     creationDate = creationDate
 )

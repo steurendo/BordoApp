@@ -11,7 +11,7 @@ data class AlbumUiModel(
     val referencePhotoIndex: Int = 0,
     val photos: List<AlbumPhotoUiModel> = emptyList(),
     val paddingEffect: PaddingEffect = PaddingEffect.WhiteBlack,
-    val effectParameters: EffectParams = WhiteBlackEffectParams(),
+    val effectParams: EffectParams = WhiteBlackEffectParams(),
     val creationDate: Date = Date(),
     val placeholderId: Int? = null
 )

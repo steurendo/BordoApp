@@ -2,7 +2,7 @@ package com.steurendo.bordo.data.db.converters
 
 import androidx.room.TypeConverter
 import com.google.gson.Gson
-import com.steurendo.bordo.presentation.common.shared_modules.EffectParamsParser
+import com.steurendo.bordo.data.db.serialization.EffectParamsParser
 
 class EffectParametersParserConverter {
     @TypeConverter

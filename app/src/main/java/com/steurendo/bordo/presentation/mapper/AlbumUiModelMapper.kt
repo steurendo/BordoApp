@@ -4,7 +4,6 @@ import com.steurendo.bordo.domain.model.Album
 import com.steurendo.bordo.domain.model.AlbumPhoto
 import com.steurendo.bordo.presentation.common.shared_models.AlbumPhotoUiModel
 import com.steurendo.bordo.presentation.common.shared_models.AlbumUiModel
-import com.steurendo.bordo.presentation.common.shared_modules.EffectParamsParser
 
 fun Album.toUiModel(): AlbumUiModel = AlbumUiModel(
     id = id,
@@ -12,7 +11,7 @@ fun Album.toUiModel(): AlbumUiModel = AlbumUiModel(
     referencePhotoIndex = this.referencePhotoIndex,
     photos = this.photos.map(AlbumPhoto::toUiModel),
     paddingEffect = this.paddingEffect,
-    effectParameters = EffectParamsParser.parseTo(this.effectParamsParser),
+    effectParams = this.effectParams,
     creationDate = this.creationDate
 )
 
@@ -22,6 +21,6 @@ fun AlbumUiModel.toDomain(): Album = Album(
     referencePhotoIndex = this.referencePhotoIndex,
     photos = photos.map(AlbumPhotoUiModel::toDomain),
     paddingEffect = this.paddingEffect,
-    effectParamsParser = EffectParamsParser.parseFrom(this.effectParameters),
+    effectParams = this.effectParams,
     creationDate = this.creationDate
 )

@@ -1,6 +1,6 @@
 package com.steurendo.bordo.domain.model
 
-abstract class EffectParams {
+sealed class EffectParams {
     companion object {
         fun init(paddingEffect: PaddingEffect): EffectParams {
             return when (paddingEffect) {

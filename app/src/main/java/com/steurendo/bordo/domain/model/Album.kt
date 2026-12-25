@@ -1,6 +1,5 @@
 package com.steurendo.bordo.domain.model
 
-import com.steurendo.bordo.presentation.common.shared_modules.EffectParamsParser
 import java.util.Date
 
 data class Album(
@@ -9,7 +8,7 @@ data class Album(
     val referencePhotoIndex: Int,
     val photos: List<AlbumPhoto>,
     val paddingEffect: PaddingEffect,
-    val effectParamsParser: EffectParamsParser,
+    val effectParams: EffectParams,
     val creationDate: Date
 )
 

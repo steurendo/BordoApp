@@ -1,4 +1,4 @@
-package com.steurendo.bordo.presentation.common.shared_modules
+package com.steurendo.bordo.data.db.serialization
 
 import com.google.gson.Gson
 import com.steurendo.bordo.domain.model.BlurEffectParams
@@ -19,7 +19,6 @@ data class EffectParamsParser(
                 paddingEffect = when (effectParams) {
                     is WhiteBlackEffectParams -> PaddingEffect.WhiteBlack
                     is BlurEffectParams -> PaddingEffect.Blur
-                    else -> PaddingEffect.WhiteBlack
                 },
                 params = Gson().toJson(effectParams)
             )

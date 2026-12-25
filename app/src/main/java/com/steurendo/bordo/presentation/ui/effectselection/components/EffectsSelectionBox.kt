@@ -47,7 +47,7 @@ fun EffectsSelectionBox(
 fun EffectSelectionBoxWhiteBlackPreview() {
     val album = AlbumUiModel(
         paddingEffect = PaddingEffect.WhiteBlack,
-        effectParameters = EffectParams.init(PaddingEffect.WhiteBlack)
+        effectParams = EffectParams.init(PaddingEffect.WhiteBlack)
     )
 
     BordoAppTheme {
@@ -55,7 +55,7 @@ fun EffectSelectionBoxWhiteBlackPreview() {
             onSelectEffect = {},
             onEffectParametersSet = {},
             selectedPaddingEffect = album.paddingEffect,
-            effectParams = album.effectParameters
+            effectParams = album.effectParams
         )
     }
 }
@@ -65,7 +65,7 @@ fun EffectSelectionBoxWhiteBlackPreview() {
 fun EffectSelectionBoxBlurPreview() {
     val album = AlbumUiModel(
         paddingEffect = PaddingEffect.Blur,
-        effectParameters = EffectParams.init(PaddingEffect.Blur)
+        effectParams = EffectParams.init(PaddingEffect.Blur)
     )
 
     BordoAppTheme {
@@ -73,7 +73,7 @@ fun EffectSelectionBoxBlurPreview() {
             onSelectEffect = {},
             onEffectParametersSet = {},
             selectedPaddingEffect = album.paddingEffect,
-            effectParams = album.effectParameters
+            effectParams = album.effectParams
         )
     }
 }

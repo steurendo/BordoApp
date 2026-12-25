@@ -150,7 +150,7 @@ fun DefineLayoutContent(
             photo = album.getPhoto(selectedPhotoIndex),
             aspectRatio = album.getReferencePhoto().computedAspectRatio,
             paddingEffect = album.paddingEffect,
-            paddingEffectParameters = album.effectParameters
+            paddingEffectParameters = album.effectParams
         )
         ScrollDisplayAlbumPhotos(
             modifier = Modifier

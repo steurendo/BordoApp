@@ -14,14 +14,7 @@ On Windows PowerShell use `.\gradlew.bat` instead of `./gradlew`.
 ./gradlew :app:assembleDebug             # build the debug APK
 ./gradlew :app:installDebug              # build and install on a connected device/emulator
 ./gradlew :app:lintDebug                 # Android lint
-./gradlew :app:testDebugUnitTest         # JVM unit tests
-./gradlew :app:testDebugUnitTest --tests "com.steurendo.bordo.ExampleUnitTest"            # one class
-./gradlew :app:testDebugUnitTest --tests "com.steurendo.bordo.ExampleUnitTest.<method>"   # one method
-./gradlew :app:connectedDebugAndroidTest # instrumented tests (needs a device)
-./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.steurendo.bordo.ExampleInstrumentedTest
 ```
-
-The only tests are the Android Studio template examples.
 
 Building needs Android SDK 37.1 (`:app`) and 37.0 (`:renderscript-toolkit`) and, for `:renderscript-toolkit`, the NDK version pinned in `renderscript-toolkit/build.gradle` plus CMake. The code targets JVM 17, while the Gradle daemon uses the toolchain in `gradle/gradle-daemon-jvm.properties`. The Google Services plugin needs `app/google-services.json`. Dependency versions live in `gradle/libs.versions.toml`.
 
@@ -32,7 +25,30 @@ Building needs Android SDK 37.1 (`:app`) and 37.0 (`:renderscript-toolkit`) and,
 
 ## Architecture
 
-The layers are `data` → `domain` ← `presentation`, wired with Hilt (`di/`). ViewModels talk to use cases (single-purpose classes with `operator fun invoke`), not to repositories. The exceptions are `RenameDialogViewModel`, which uses `AlbumManagementRepository` directly, and the intro and onboarding screens, which read and write the DataStore-backed `AppPreferences` object.
+The app follows Clean Architecture, with the layers as packages of `:app` (under `com/steurendo/bordo`) rather than separate modules, so the compiler does not enforce the boundaries. Dependencies point inwards, `data` → `domain` ← `presentation`: `domain` must not import from `data` or `presentation`, and those two must not import from each other.
+
+- `domain/`
+  - `model`: `Album`, `AlbumPhoto`, `CropMask`, `PaddingEffect`, `EffectParams` (sealed).
+  - `repository`: the repository interfaces.
+  - `usecases`: single-purpose classes with `operator fun invoke`, grouped in `albums`, `album_management`, `gallery`, `intro` and `io`.
+- `data/`
+  - `repository`: the implementations of the `domain` interfaces.
+  - `db`: Room (`dao`, `database`, `entities`, `converters`) and `serialization`, with the JSON form of the effect parameters (`EffectParamsParser`).
+  - `prefs`: the DataStore preferences.
+  - `mapper`: `AlbumEntity` ↔ `Album`.
+- `presentation/`
+  - `ui`: one package per screen.
+  - `navigation`: `BordoNavigator` and the `destinations`.
+  - `common`: shared components, UI models and preview mocks.
+  - `mapper`: `Album` ↔ `AlbumUiModel`.
+  - `theme`: the Compose theme.
+- `di/`: the Hilt modules; `RepositoryModule` binds each repository interface to its implementation, so a new repository needs an entry there.
+- `utils/`: `Logger`, `ImagePadding` and bitmap helpers, used by all layers.
+- `app/`: `BordoApplication`.
+
+ViewModels talk to use cases, not to repositories. The exception is `RenameDialogViewModel`, which uses `AlbumManagementRepository` directly. `domain` is not free of Android types: `Uri`, `Bitmap` and `Size` appear in repository interfaces and use cases.
+
+Preferences go through `PreferencesRepository`, which exposes one getter and setter per preference. Its implementation uses the DataStore-backed `AppPreferences` object and sets the defaults; a preference without a default is exposed as a nullable `Flow`.
 
 ### Two sources of album state
 

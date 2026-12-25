@@ -6,7 +6,6 @@ import com.steurendo.bordo.domain.model.computedAspectRatio
 import com.steurendo.bordo.domain.model.getReferencePhoto
 import com.steurendo.bordo.domain.repository.GalleryRepository
 import com.steurendo.bordo.domain.repository.IORepository
-import com.steurendo.bordo.presentation.common.shared_modules.EffectParamsParser
 import com.steurendo.bordo.utils.ImagePadding
 import com.steurendo.bordo.utils.crop
 import kotlinx.coroutines.Dispatchers
@@ -19,7 +18,6 @@ class GenerateAlbumToGalleryUseCase @Inject constructor(
 ) {
     suspend operator fun invoke(album: Album): Boolean = withContext(Dispatchers.Default) {
         val albumAspectRatio = album.getReferencePhoto().computedAspectRatio
-        val effectParams = EffectParamsParser.parseTo(album.effectParamsParser)
 
         if (!galleryRepository.prepareAlbumDirectory(album.name))
             return@withContext false
@@ -35,7 +33,7 @@ class GenerateAlbumToGalleryUseCase @Inject constructor(
                 image = croppedBitmap,
                 outputAspectRatio = albumAspectRatio,
                 effect = album.paddingEffect,
-                params = effectParams
+                params = album.effectParams
             )
 
             val fileName = "${album.name}_${index + 1}.jpg"

@@ -55,14 +55,14 @@ class SelectPaddingEffectViewModel @AssistedInject constructor(
                 it.copy(
                     album = it.album.copy(
                         paddingEffect = effect,
-                        effectParameters = EffectParams.init(effect)
+                        effectParams = EffectParams.init(effect)
                     )
                 )
             }
     }
 
     fun setEffectParameters(parameters: EffectParams) =
-        _uiState.update { it.copy(album = it.album.copy(effectParameters = parameters)) }
+        _uiState.update { it.copy(album = it.album.copy(effectParams = parameters)) }
 
     fun toggleVisibleSaveDialog(visible: Boolean) =
         _uiState.update { it.copy(visibleRenameDialogBox = visible) }

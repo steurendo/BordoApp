@@ -76,7 +76,7 @@ fun EffectSelectionScreenContent(
             onSelectEffect = onSelectEffect,
             onEffectParametersSet = onEffectParametersSet,
             selectedPaddingEffect = selectedPaddingEffect,
-            effectParams = album.effectParameters
+            effectParams = album.effectParams
         )
     }
 }
@@ -90,7 +90,7 @@ private fun EffectSelectionScreenPreview() {
         photos = testPhotos,
         referencePhotoIndex = 0,
         paddingEffect = paddingEffect,
-        effectParameters = EffectParams.init(paddingEffect)
+        effectParams = EffectParams.init(paddingEffect)
     )
 
     BordoAppTheme {

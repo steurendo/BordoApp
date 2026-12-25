@@ -59,7 +59,7 @@ fun PagerPhotosDisplayer(
                 photo = album.photos[page],
                 aspectRatio = album.getReferencePhoto().computedAspectRatio,
                 paddingEffect = album.paddingEffect,
-                paddingEffectParameters = album.effectParameters
+                paddingEffectParameters = album.effectParams
             )
         }
         Row(
@@ -112,7 +112,7 @@ private fun PagerPhotosDisplayerPreview() {
             photos = testPhotos,
             referencePhotoIndex = 0,
             paddingEffect = PaddingEffect.Blur,
-            effectParameters = EffectParams.init(PaddingEffect.Blur)
+            effectParams = EffectParams.init(PaddingEffect.Blur)
         ),
     )
 }
