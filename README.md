@@ -77,7 +77,7 @@ Requirements:
 
 Photos are chosen through the system photo picker, so no storage permission is requested. Photos and albums are excluded from Android's cloud backup.
 
-The app never uploads photos, album metadata or generated images. Crashlytics sends Google crash details, device and app information, installation identifiers and app session data. The full privacy policy is published [here](https://steurendo.github.io/BordoApp/).
+The app never uploads photos, album metadata or generated images. Crashlytics sends Google crash details, device and app information, installation identifiers and app session data. The full privacy policy is published [here](https://steurendo.github.io/privacy.bordo.io).
 
 ## Localisation
 
