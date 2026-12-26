@@ -24,12 +24,13 @@ configure<ApplicationExtension> {
             minorApiLevel = 1
         }
     }
+    ndkVersion = "29.0.14206865"
 
     defaultConfig {
         applicationId = "com.steurendo.bordo"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
+        versionCode = 5
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -40,11 +41,12 @@ configure<ApplicationExtension> {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            optimization {
+                enable = true
+            }
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
         }
     }
     compileOptions {
