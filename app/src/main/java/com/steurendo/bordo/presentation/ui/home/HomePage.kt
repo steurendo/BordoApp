@@ -12,6 +12,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -23,6 +24,7 @@ import com.steurendo.bordo.presentation.common.shared_components.dialogs.Progres
 import com.steurendo.bordo.presentation.common.shared_models.AlbumUiModel
 import com.steurendo.bordo.presentation.ui.home.components.SplashSuccessPanel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -41,13 +43,16 @@ fun HomePage(
 
     val uiState = currentUiState as HomeUiState.Success
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.PickMultipleVisualMedia(maxItems = MAX_PHOTOS_PER_ALBUM)
     ) { photos ->
         if (photos.isNotEmpty()) {
-            val newAlbum = vm.initNewAlbumFromUriPhotos(uriPhotos = photos)
-            vm.setAlbumManagement(album = newAlbum)
-            onClickNewAlbum()
+            coroutineScope.launch {
+                val newAlbum = vm.initNewAlbumFromUriPhotos(uriPhotos = photos)
+                vm.setAlbumManagement(album = newAlbum)
+                onClickNewAlbum()
+            }
         }
     }
 

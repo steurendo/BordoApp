@@ -23,7 +23,11 @@ import com.steurendo.bordo.utils.ImagePadding.blur
 import com.steurendo.bordo.utils.Logger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
+
+private const val MAX_PREVIEW_SIZE = 2048
 
 @Composable
 fun AdaptiveAsyncImage(
@@ -65,7 +69,14 @@ fun AdaptiveAsyncImage(
 
 private fun getBitmapFromUri(context: Context, uri: Uri): Bitmap {
     val src = ImageDecoder.createSource(context.contentResolver, uri)
-    val bitmap = ImageDecoder.decodeBitmap(src).copy(Bitmap.Config.ARGB_8888, false)
+    val bitmap = ImageDecoder.decodeBitmap(src) { decoder, info, _ ->
+        val scale = MAX_PREVIEW_SIZE.toFloat() / max(info.size.width, info.size.height)
+        if (scale < 1f)
+            decoder.setTargetSize(
+                (info.size.width * scale).roundToInt().coerceAtLeast(1),
+                (info.size.height * scale).roundToInt().coerceAtLeast(1)
+            )
+    }.copy(Bitmap.Config.ARGB_8888, false)
     Logger.d(
         "Bitmap obtained (Uri: ${uri}).\nWidth: ${bitmap.width}; Height: ${bitmap.height}",
         customTag = "getBitmapFromUri"

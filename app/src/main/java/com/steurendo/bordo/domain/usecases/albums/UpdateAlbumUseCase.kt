@@ -4,14 +4,16 @@ import com.steurendo.bordo.domain.model.Album
 import com.steurendo.bordo.domain.model.AlbumPhoto
 import com.steurendo.bordo.domain.repository.AlbumsRepository
 import com.steurendo.bordo.domain.repository.IORepository
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class UpdateAlbumUseCase @Inject constructor(
     private val albumsRepository: AlbumsRepository,
     private val ioRepository: IORepository
 ) {
-    suspend operator fun invoke(album: Album): Album {
+    suspend operator fun invoke(album: Album): Album = withContext(NonCancellable) {
         val previousUris =
             albumsRepository.getAlbumStream(album.id).first().photos.map(AlbumPhoto::uriString)
         val removedUris = previousUris - album.photos.map(AlbumPhoto::uriString).toSet()
@@ -23,6 +25,6 @@ class UpdateAlbumUseCase @Inject constructor(
         )
         albumsRepository.upsertAlbum(updatedAlbum)
         removedUris.forEach { ioRepository.deletePhotoFromLocal(it) }
-        return updatedAlbum
+        return@withContext updatedAlbum
     }
 }

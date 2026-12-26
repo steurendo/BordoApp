@@ -18,6 +18,7 @@ import com.steurendo.bordo.R
 import com.steurendo.bordo.domain.model.MAX_PHOTOS_PER_ALBUM
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.DeleteDialogBox
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.ExitDialogBox
+import com.steurendo.bordo.presentation.common.shared_components.dialogs.ProgressDialogBox
 import kotlinx.coroutines.launch
 
 @Composable
@@ -96,6 +97,9 @@ fun DefineLayoutPage(
         canSetReferencePhoto = uiState.canChangeReferencePhoto,
         changeMode = uiState.changeMode
     )
+
+    if (uiState.visibleProgressDialog)
+        ProgressDialogBox(text = stringResource(id = R.string.progress_processing_photos))
 
     if (uiState.showRemoveDialog)
         DeleteDialogBox(

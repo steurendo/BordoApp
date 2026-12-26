@@ -1,9 +1,13 @@
 package com.steurendo.bordo.presentation.ui.effectselection
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.stringResource
+import com.steurendo.bordo.R
+import com.steurendo.bordo.presentation.common.shared_components.dialogs.ProgressDialogBox
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.rename_dialog.RenameDialogBox
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.rename_dialog.RenameDialogViewModel
 import kotlinx.coroutines.launch
@@ -37,6 +41,15 @@ fun SelectPaddingEffectPage(
         currentPhotoIndex = uiState.currentPhotoIndex
     )
 
+    LaunchedEffect(uiState.albumCreated) {
+        if (uiState.albumCreated) onClickCreate()
+    }
+
+    if (uiState.visibleProgressDialog)
+        ProgressDialogBox(
+            text = stringResource(id = R.string.progress_creating_album, uiState.album.name)
+        )
+
     if (uiState.visibleRenameDialogBox) {
         RenameDialogBox(
             uiState = renameUiState,
@@ -46,7 +59,6 @@ fun SelectPaddingEffectPage(
                 vm.toggleVisibleSaveDialog(false)
                 vm.setAlbumName(newAlbumName)
                 vm.upsertNewAlbum()
-                onClickCreate()
             },
             onDismiss = { vm.toggleVisibleSaveDialog(false) }
         )

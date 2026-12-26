@@ -57,7 +57,7 @@ class HomeViewModel @Inject constructor(
     fun toggleVisibleSuccessPanel(visible: Boolean) =
         _uiState.update { it.copy(visibleSuccessPanel = visible) }
 
-    fun initNewAlbumFromUriPhotos(uriPhotos: List<Uri>): AlbumUiModel {
+    suspend fun initNewAlbumFromUriPhotos(uriPhotos: List<Uri>): AlbumUiModel {
         return AlbumUiModel(
             photos = uriPhotos.map { uriPhoto ->
                 val photoSize = getImageDimensionsUseCase.invoke(uriString = uriPhoto.toString())

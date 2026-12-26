@@ -9,6 +9,8 @@ import com.steurendo.bordo.domain.model.PhotoSize
 import com.steurendo.bordo.domain.repository.IORepository
 import com.steurendo.bordo.utils.Logger
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
@@ -18,7 +20,10 @@ class ImplIORepository @Inject constructor(
 ) : IORepository {
     private val contentResolver = context.contentResolver
 
-    override fun getImageDimensions(uriString: String): PhotoSize {
+    override suspend fun getImageDimensions(uriString: String): PhotoSize =
+        withContext(Dispatchers.IO) { readImageDimensions(uriString) }
+
+    private fun readImageDimensions(uriString: String): PhotoSize {
         val uri = uriString.toUri()
         val options = BitmapFactory.Options().apply {
             inJustDecodeBounds = true
@@ -29,7 +34,10 @@ class ImplIORepository @Inject constructor(
         val rawWidth = options.outWidth
         val rawHeight = options.outHeight
         if (rawWidth <= 0 || rawHeight <= 0) {
-            Logger.e("Unable to read image dimensions (Uri: ${uri}).", customTag = "getImageDimensions")
+            Logger.e(
+                "Unable to read image dimensions (Uri: ${uri}).",
+                customTag = "getImageDimensions"
+            )
             return PhotoSize(rawWidth, rawHeight)
         }
 
@@ -79,7 +87,10 @@ class ImplIORepository @Inject constructor(
         }
     }
 
-    override fun savePhotoToLocal(uriString: String): String {
+    override suspend fun savePhotoToLocal(uriString: String): String =
+        withContext(Dispatchers.IO) { copyPhotoToLocal(uriString) }
+
+    private fun copyPhotoToLocal(uriString: String): String {
         val fileName = UUID.randomUUID().toString() + ".jpg"
         val inputStream = context.contentResolver.openInputStream(uriString.toUri())
         val outputStream = context.openFileOutput(fileName, Context.MODE_PRIVATE)
@@ -91,9 +102,10 @@ class ImplIORepository @Inject constructor(
         return File(context.filesDir, fileName).toUri().toString()
     }
 
-    override fun deletePhotoFromLocal(uriString: String): Boolean {
-        val result = uriString.toUri().path?.let { File(it).delete() } ?: false
-        Logger.d("Deleting: ${if (result) "success" else "failed"}")
-        return result
-    }
+    override suspend fun deletePhotoFromLocal(uriString: String): Boolean =
+        withContext(Dispatchers.IO) {
+            val result = uriString.toUri().path?.let { File(it).delete() } ?: false
+            Logger.d("Deleting: ${if (result) "success" else "failed"}")
+            return@withContext result
+        }
 }

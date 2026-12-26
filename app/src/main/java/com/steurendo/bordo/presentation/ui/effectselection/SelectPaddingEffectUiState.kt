@@ -6,5 +6,7 @@ data class SelectPaddingEffectUiState(
     val changeMode: Boolean = false,
     val album: AlbumUiModel = AlbumUiModel(),
     val currentPhotoIndex: Int = 0,
-    val visibleRenameDialogBox: Boolean = false
+    val visibleRenameDialogBox: Boolean = false,
+    val visibleProgressDialog: Boolean = false,
+    val albumCreated: Boolean = false
 )

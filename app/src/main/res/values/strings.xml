@@ -11,6 +11,7 @@
     <string name="msg_delete_album">Delete album \"%1$s\"?</string>
     <string name="effect_selection">Filling effect selection</string>
     <string name="progress_creating_album">Creating new album \"%1$s\"…</string>
+    <string name="progress_processing_photos">Processing photos…</string>
     <string name="no_albums">No album created</string>
     <string name="create_new_album">Create new</string>
     <string name="progress_generating_album">Generating album \"%1$s\"…</string>

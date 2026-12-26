@@ -9,10 +9,8 @@ class AddPhotosToCurrentAlbumManagementFromUrisUseCase @Inject constructor(
     private val setCurrentAlbumManagementUseCase: SetCurrentAlbumManagementUseCase,
     private val getImageDimensionsUseCase: GetImageDimensionsUseCase
 ) {
-    operator fun invoke(uriPhotos: List<String>) {
-        val album = getCurrentAlbumManagementUseCase.invoke()
-        val currentPhotos = album.photos
-        val currentPhotosUri = currentPhotos.map { it.uriString }
+    suspend operator fun invoke(uriPhotos: List<String>) {
+        val currentPhotosUri = getCurrentAlbumManagementUseCase.invoke().photos.map { it.uriString }
         val newPhotos: List<AlbumPhoto> = uriPhotos
             .filter { it !in currentPhotosUri }
             .map { uriPhoto ->
@@ -23,7 +21,8 @@ class AddPhotosToCurrentAlbumManagementFromUrisUseCase @Inject constructor(
                     height = photoSize.height
                 )
             }
-        val updatedAlbum = album.copy(photos = currentPhotos + newPhotos)
+        val album = getCurrentAlbumManagementUseCase.invoke()
+        val updatedAlbum = album.copy(photos = album.photos + newPhotos)
         setCurrentAlbumManagementUseCase.invoke(updatedAlbum)
     }
 }

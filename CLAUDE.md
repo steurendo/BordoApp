@@ -66,6 +66,8 @@ The editing screens (layout definition, crop, effect selection) do not receive t
 
 Photos of a new album are picker URIs until `PersistAlbumUseCase` copies them into the app's `filesDir` and rewrites the URIs. `AddPhotosToAlbumUseCase` does the same for photos added to a saved album. `UpsertAlbumUseCase` only writes the row and copies nothing. `UpdateAlbumUseCase` writes the row of a saved album, copying the photos just added and deleting the files of those no longer in it, so use it whenever the photos may have changed. Crops are never applied to the stored file: they are kept as a `CropMask` of fractions (0 to 1) cut from each side, and `computedWidth`/`computedHeight`/`computedAspectRatio` take it into account.
 
+The functions of `IORepository` are `suspend` and switch to `Dispatchers.IO` themselves. The use cases that copy or delete files run in `NonCancellable`, because the screen that starts them may be closed before they finish.
+
 `ImplIORepository.getImageDimensions` applies the EXIF orientation so that its sizes match what `ImageDecoder` and Coil decode.
 
 ### Room

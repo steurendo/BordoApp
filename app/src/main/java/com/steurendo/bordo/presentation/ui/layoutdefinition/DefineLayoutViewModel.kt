@@ -2,6 +2,7 @@ package com.steurendo.bordo.presentation.ui.layoutdefinition
 
 import android.net.Uri
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.steurendo.bordo.domain.model.MAX_PHOTOS_PER_ALBUM
 import com.steurendo.bordo.domain.model.Album
 import com.steurendo.bordo.domain.usecases.album_management.AddPhotosToCurrentAlbumManagementFromUrisUseCase
@@ -18,12 +19,11 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = DefineLayoutViewModel.Factory::class)
 class DefineLayoutViewModel @AssistedInject constructor(
@@ -86,9 +86,12 @@ class DefineLayoutViewModel @AssistedInject constructor(
 
     fun addPhotosToAlbumFromUris(uriPhotos: List<Uri>) {
         Logger.i("Adding ${uriPhotos.size} photos into the new album", "addPhotosToAlbum")
-        addPhotosToCurrentAlbumManagementFromUrisUseCase(uriPhotos = uriPhotos.map(Uri::toString))
-        val updatedAlbum = getCurrentAlbumManagementUseCase()
-        _uiState.update { it.copy(album = updatedAlbum.toUiModel()) }
+        _uiState.update { it.copy(visibleProgressDialog = true) }
+        viewModelScope.launch {
+            addPhotosToCurrentAlbumManagementFromUrisUseCase(uriPhotos = uriPhotos.map(Uri::toString))
+            val updatedAlbum = getCurrentAlbumManagementUseCase()
+            _uiState.update { it.copy(album = updatedAlbum.toUiModel(), visibleProgressDialog = false) }
+        }
     }
 
     fun removePhotoFromNewAlbum() {
@@ -111,9 +114,12 @@ class DefineLayoutViewModel @AssistedInject constructor(
     }
 
     suspend fun updateAlbum() {
-        val updatedAlbum = withContext(Dispatchers.IO) {
-            updateAlbumUseCase.invoke(album = _uiState.value.album.toDomain())
+        _uiState.update { it.copy(visibleProgressDialog = true) }
+        try {
+            val updatedAlbum = updateAlbumUseCase.invoke(album = _uiState.value.album.toDomain())
+            setCurrentAlbumManagementUseCase.invoke(album = updatedAlbum)
+        } finally {
+            _uiState.update { it.copy(visibleProgressDialog = false) }
         }
-        setCurrentAlbumManagementUseCase.invoke(album = updatedAlbum)
     }
 }

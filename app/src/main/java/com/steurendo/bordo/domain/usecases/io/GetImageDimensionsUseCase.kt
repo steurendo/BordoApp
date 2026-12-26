@@ -7,7 +7,7 @@ import javax.inject.Inject
 class GetImageDimensionsUseCase @Inject constructor(
     private val ioRepository: IORepository
 ) {
-    operator fun invoke(uriString: String): PhotoSize {
+    suspend operator fun invoke(uriString: String): PhotoSize {
         return ioRepository.getImageDimensions(uriString)
     }
 }

@@ -10,5 +10,6 @@ data class DefineLayoutUiState(
     val canChangeReferencePhoto: Boolean = false,
     val visibleAddPhotosButton: Boolean = false,
     val showRemoveDialog: Boolean = false,
-    val showExitDialog: Boolean = false
+    val showExitDialog: Boolean = false,
+    val visibleProgressDialog: Boolean = false
 )

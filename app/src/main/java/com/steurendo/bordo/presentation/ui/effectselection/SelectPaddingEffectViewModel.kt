@@ -76,8 +76,10 @@ class SelectPaddingEffectViewModel @AssistedInject constructor(
     }
 
     fun upsertNewAlbum() {
+        _uiState.update { it.copy(visibleProgressDialog = true) }
         viewModelScope.launch {
             persistAlbumUseCase.invoke(_uiState.value.album.toDomain())
+            _uiState.update { it.copy(visibleProgressDialog = false, albumCreated = true) }
         }
     }
 }

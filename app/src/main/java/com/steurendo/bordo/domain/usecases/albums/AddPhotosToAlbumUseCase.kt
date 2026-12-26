@@ -5,7 +5,9 @@ import com.steurendo.bordo.domain.repository.AlbumsRepository
 import com.steurendo.bordo.domain.repository.IORepository
 import com.steurendo.bordo.domain.usecases.io.GetImageDimensionsUseCase
 import com.steurendo.bordo.utils.Logger
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class AddPhotosToAlbumUseCase @Inject constructor(
@@ -13,9 +15,7 @@ class AddPhotosToAlbumUseCase @Inject constructor(
     private val albumsRepository: AlbumsRepository,
     private val getImageDimensionsUseCase: GetImageDimensionsUseCase
 ) {
-    suspend operator fun invoke(albumId: Int, uriPhotos: List<String>) {
-        val album = albumsRepository.getAlbumStream(albumId).first()
-        Logger.i("Adding ${uriPhotos.size} photos into album '${album.name}'", "addPhotosToAlbum")
+    suspend operator fun invoke(albumId: Int, uriPhotos: List<String>) = withContext(NonCancellable) {
         val newPhotos = uriPhotos.map { uriPhoto ->
             val photoSize = getImageDimensionsUseCase.invoke(uriPhoto)
             val newUri = ioRepository.savePhotoToLocal(uriPhoto)
@@ -25,7 +25,8 @@ class AddPhotosToAlbumUseCase @Inject constructor(
                 height = photoSize.height
             )
         }
-        val updatedAlbum = album.copy(photos = album.photos + newPhotos)
-        albumsRepository.upsertAlbum(updatedAlbum)
+        val album = albumsRepository.getAlbumStream(albumId).first()
+        Logger.i("Adding ${newPhotos.size} photos into album '${album.name}'", "addPhotosToAlbum")
+        albumsRepository.upsertAlbum(album.copy(photos = album.photos + newPhotos))
     }
 }
