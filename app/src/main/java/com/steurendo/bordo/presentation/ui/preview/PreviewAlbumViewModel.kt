@@ -108,7 +108,7 @@ class PreviewAlbumViewModel @AssistedInject constructor(
         viewModelScope.launch {
             addPhotosToAlbumUseCase.invoke(
                 albumId = navKey.albumId,
-                uriPhotos = uriPhotos
+                uriPhotos = uriPhotos.map(Uri::toString)
             )
             _uiState.update {
                 it.copy(

@@ -1,12 +1,9 @@
 package com.steurendo.bordo.domain.repository
 
-import android.graphics.Bitmap
-import android.net.Uri
-import android.util.Size
+import com.steurendo.bordo.domain.model.PhotoSize
 
 interface IORepository {
-    fun getBitmapFromUri(uri: Uri): Bitmap
-    fun getImageDimensions(uri: Uri): Size
-    fun savePhotoToLocal(photoUri: Uri): Uri
-    fun deletePhotoFromLocal(photoUri: Uri): Boolean
+    fun getImageDimensions(uriString: String): PhotoSize
+    fun savePhotoToLocal(uriString: String): String
+    fun deletePhotoFromLocal(uriString: String): Boolean
 }

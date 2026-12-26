@@ -84,7 +84,7 @@ class DefineLayoutViewModel @AssistedInject constructor(
 
     fun addPhotosToAlbumFromUris(uriPhotos: List<Uri>) {
         Logger.i("Adding ${uriPhotos.size} photos into the new album", "addPhotosToAlbum")
-        addPhotosToCurrentAlbumManagementFromUrisUseCase(uriPhotos = uriPhotos)
+        addPhotosToCurrentAlbumManagementFromUrisUseCase(uriPhotos = uriPhotos.map(Uri::toString))
         val updatedAlbum = getCurrentAlbumManagementUseCase()
         _uiState.update { it.copy(album = updatedAlbum.toUiModel()) }
     }

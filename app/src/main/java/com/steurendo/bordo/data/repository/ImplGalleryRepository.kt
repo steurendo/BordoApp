@@ -4,11 +4,21 @@ import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.ImageDecoder
+import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.core.net.toUri
+import com.steurendo.bordo.domain.model.AlbumPhoto
+import com.steurendo.bordo.domain.model.EffectParams
+import com.steurendo.bordo.domain.model.PaddingEffect
 import com.steurendo.bordo.domain.repository.GalleryRepository
+import com.steurendo.bordo.utils.ImagePadding
 import com.steurendo.bordo.utils.Logger
+import com.steurendo.bordo.utils.crop
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.io.File
 import javax.inject.Inject
 
@@ -57,13 +67,46 @@ class ImplGalleryRepository @Inject constructor(
         return success
     }
 
-    override suspend fun savePhoto(albumName: String, fileName: String, photo: Bitmap): Boolean {
-        return saveBitmapImage(
+    override suspend fun exportPhoto(
+        photo: AlbumPhoto,
+        aspectRatio: Float,
+        effect: PaddingEffect,
+        params: EffectParams,
+        albumName: String,
+        fileName: String
+    ): Boolean = withContext(Dispatchers.Default) {
+        val originalBitmap = getBitmapFromUri(photo.uriString.toUri())
+        val croppedBitmap = originalBitmap.crop(photo.cropMask)
+        if (croppedBitmap !== originalBitmap) originalBitmap.recycle()
+
+        val outBitmap = ImagePadding.getPaddedImage(
+            image = croppedBitmap,
+            outputAspectRatio = aspectRatio,
+            effect = effect,
+            params = params
+        )
+
+        val saved = saveBitmapImage(
             contentResolver = contentResolver,
-            bitmap = photo,
+            bitmap = outBitmap,
             albumName = albumName,
             fileName = fileName
         )
+
+        if (croppedBitmap !== outBitmap) croppedBitmap.recycle()
+        outBitmap.recycle()
+
+        return@withContext saved
+    }
+
+    private fun getBitmapFromUri(uri: Uri): Bitmap {
+        val src = ImageDecoder.createSource(contentResolver, uri)
+        val bitmap = ImageDecoder.decodeBitmap(src).copy(Bitmap.Config.ARGB_8888, false)
+        Logger.d(
+            "Bitmap obtained (Uri: ${uri}).\nWidth: ${bitmap.width}; Height: ${bitmap.height}",
+            customTag = "getBitmapFromUri"
+        )
+        return bitmap
     }
 
     private fun saveBitmapImage(

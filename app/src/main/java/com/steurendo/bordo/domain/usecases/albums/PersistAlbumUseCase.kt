@@ -1,6 +1,5 @@
 package com.steurendo.bordo.domain.usecases.albums
 
-import androidx.core.net.toUri
 import com.steurendo.bordo.domain.model.Album
 import com.steurendo.bordo.domain.repository.IORepository
 import java.util.Date
@@ -13,8 +12,8 @@ class PersistAlbumUseCase @Inject constructor(
     suspend operator fun invoke(album: Album) {
         val updatedAlbum = album.copy(
             photos = album.photos.map { photo ->
-                val newUri = ioRepository.savePhotoToLocal(photoUri = photo.uriString.toUri())
-                return@map photo.copy(uriString = newUri.toString())
+                val newUri = ioRepository.savePhotoToLocal(uriString = photo.uriString)
+                return@map photo.copy(uriString = newUri)
             },
             creationDate = Date()
         )

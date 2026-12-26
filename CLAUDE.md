@@ -28,7 +28,7 @@ Building needs Android SDK 37.1 (`:app`) and 37.0 (`:renderscript-toolkit`) and,
 The app follows Clean Architecture, with the layers as packages of `:app` (under `com/steurendo/bordo`) rather than separate modules, so the compiler does not enforce the boundaries. Dependencies point inwards, `data` → `domain` ← `presentation`: `domain` must not import from `data` or `presentation`, and those two must not import from each other.
 
 - `domain/`
-  - `model`: `Album`, `AlbumPhoto`, `CropMask`, `PaddingEffect`, `EffectParams` (sealed).
+  - `model`: `Album`, `AlbumPhoto`, `CropMask`, `PhotoSize`, `PaddingEffect`, `EffectParams` (sealed).
   - `repository`: the repository interfaces.
   - `usecases`: single-purpose classes with `operator fun invoke`, grouped in `albums`, `album_management`, `gallery`, `intro` and `io`.
 - `data/`
@@ -46,7 +46,7 @@ The app follows Clean Architecture, with the layers as packages of `:app` (under
 - `utils/`: `Logger`, `ImagePadding` and bitmap helpers, used by all layers.
 - `app/`: `BordoApplication`.
 
-ViewModels talk to use cases, not to repositories. The exception is `RenameDialogViewModel`, which uses `AlbumManagementRepository` directly. `domain` is not free of Android types: `Uri`, `Bitmap` and `Size` appear in repository interfaces and use cases.
+ViewModels talk to use cases, not to repositories. The exception is `RenameDialogViewModel`, which uses `AlbumManagementRepository` directly. `domain` must stay free of Android types: photo URIs are plain strings there, and bitmaps are handled only in `data` and `presentation`. The only indirect dependency left is `utils/Logger`.
 
 Preferences go through `PreferencesRepository`, which exposes one getter and setter per preference. Its implementation uses the DataStore-backed `AppPreferences` object and sets the defaults; a preference without a default is exposed as a nullable `Flow`.
 
@@ -73,7 +73,7 @@ There is one `albums` table; photos and effect parameters are stored as Gson JSO
 
 ### Padding effects
 
-`utils/ImagePadding.kt` renders the exported bitmaps, and `GenerateAlbumToGalleryUseCase` runs it over the album and writes JPEGs to `DCIM/Bordo/<album name>`, deleting an existing folder of the same name first. The on-screen preview is a separate Compose implementation (`FramedPhotoDisplayer`, `AdaptiveAsyncImage`), so visual changes to an effect must be made in both. Blur previews also have a legacy branch for API 31 and below (`BordoApplication.USING_LEGACY_BLUR`).
+`utils/ImagePadding.kt` renders the exported bitmaps, and `ImplGalleryRepository.exportPhoto` uses it to write one JPEG. `GenerateAlbumToGalleryUseCase` runs the export over the album into `DCIM/Bordo/<album name>`, deleting an existing folder of the same name first. The on-screen preview is a separate Compose implementation (`FramedPhotoDisplayer`, `AdaptiveAsyncImage`), so visual changes to an effect must be made in both. Blur previews also have a legacy branch for API 31 and below (`BordoApplication.USING_LEGACY_BLUR`).
 
 `EffectParams` is polymorphic and is serialized through `EffectParamsParser`. Adding an effect means updating `PaddingEffect`, `EffectParams.init`, both directions of `EffectParamsParser`, `ImagePadding`, and the effect selection and preview UI.
 

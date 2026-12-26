@@ -60,7 +60,7 @@ class HomeViewModel @Inject constructor(
     fun initNewAlbumFromUriPhotos(uriPhotos: List<Uri>): AlbumUiModel {
         return AlbumUiModel(
             photos = uriPhotos.map { uriPhoto ->
-                val photoSize = getImageDimensionsUseCase.invoke(uri = uriPhoto)
+                val photoSize = getImageDimensionsUseCase.invoke(uriString = uriPhoto.toString())
                 return@map AlbumPhotoUiModel(
                     uri = uriPhoto,
                     width = photoSize.width,

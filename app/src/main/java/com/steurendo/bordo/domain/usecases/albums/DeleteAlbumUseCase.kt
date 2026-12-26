@@ -1,6 +1,5 @@
 package com.steurendo.bordo.domain.usecases.albums
 
-import androidx.core.net.toUri
 import com.steurendo.bordo.domain.repository.AlbumsRepository
 import com.steurendo.bordo.domain.repository.IORepository
 import com.steurendo.bordo.utils.Logger
@@ -14,7 +13,7 @@ class DeleteAlbumUseCase @Inject constructor(
     suspend operator fun invoke(albumId: Int) {
         val album = albumsRepository.getAlbumStream(albumId).first()
         Logger.i("Deleting album '${album.name}'", "deleteAlbum")
-        album.photos.forEach { ioRepository.deletePhotoFromLocal(it.uriString.toUri()) }
+        album.photos.forEach { ioRepository.deletePhotoFromLocal(it.uriString) }
         albumsRepository.deleteAlbum(album)
     }
 }

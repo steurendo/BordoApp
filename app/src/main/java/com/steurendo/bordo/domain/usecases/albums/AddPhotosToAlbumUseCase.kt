@@ -1,6 +1,5 @@
 package com.steurendo.bordo.domain.usecases.albums
 
-import android.net.Uri
 import com.steurendo.bordo.domain.model.AlbumPhoto
 import com.steurendo.bordo.domain.repository.AlbumsRepository
 import com.steurendo.bordo.domain.repository.IORepository
@@ -14,14 +13,14 @@ class AddPhotosToAlbumUseCase @Inject constructor(
     private val albumsRepository: AlbumsRepository,
     private val getImageDimensionsUseCase: GetImageDimensionsUseCase
 ) {
-    suspend operator fun invoke(albumId: Int, uriPhotos: List<Uri>) {
+    suspend operator fun invoke(albumId: Int, uriPhotos: List<String>) {
         val album = albumsRepository.getAlbumStream(albumId).first()
         Logger.i("Adding ${uriPhotos.size} photos into album '${album.name}'", "addPhotosToAlbum")
         val newPhotos = uriPhotos.map { uriPhoto ->
             val photoSize = getImageDimensionsUseCase.invoke(uriPhoto)
             val newUri = ioRepository.savePhotoToLocal(uriPhoto)
             return@map AlbumPhoto(
-                uriString = newUri.toString(),
+                uriString = newUri,
                 width = photoSize.width,
                 height = photoSize.height
             )
