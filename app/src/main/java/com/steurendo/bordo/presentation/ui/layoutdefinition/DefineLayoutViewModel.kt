@@ -18,10 +18,12 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withContext
 
 @HiltViewModel(assistedFactory = DefineLayoutViewModel.Factory::class)
 class DefineLayoutViewModel @AssistedInject constructor(
@@ -109,7 +111,9 @@ class DefineLayoutViewModel @AssistedInject constructor(
     }
 
     suspend fun updateAlbum() {
-        setCurrentAlbumManagementUseCase.invoke(album = _uiState.value.album.toDomain())
-        updateAlbumUseCase.invoke(album = _uiState.value.album.toDomain())
+        val updatedAlbum = withContext(Dispatchers.IO) {
+            updateAlbumUseCase.invoke(album = _uiState.value.album.toDomain())
+        }
+        setCurrentAlbumManagementUseCase.invoke(album = updatedAlbum)
     }
 }

@@ -11,11 +11,18 @@ class UpdateAlbumUseCase @Inject constructor(
     private val albumsRepository: AlbumsRepository,
     private val ioRepository: IORepository
 ) {
-    suspend operator fun invoke(album: Album) {
+    suspend operator fun invoke(album: Album): Album {
         val previousUris =
             albumsRepository.getAlbumStream(album.id).first().photos.map(AlbumPhoto::uriString)
         val removedUris = previousUris - album.photos.map(AlbumPhoto::uriString).toSet()
-        albumsRepository.upsertAlbum(album)
+        val updatedAlbum = album.copy(
+            photos = album.photos.map { photo ->
+                if (photo.uriString in previousUris) photo
+                else photo.copy(uriString = ioRepository.savePhotoToLocal(photo.uriString))
+            }
+        )
+        albumsRepository.upsertAlbum(updatedAlbum)
         removedUris.forEach { ioRepository.deletePhotoFromLocal(it) }
+        return updatedAlbum
     }
 }
