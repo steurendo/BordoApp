@@ -10,6 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.steurendo.bordo.R
@@ -18,6 +19,7 @@ import com.steurendo.bordo.presentation.common.shared_components.LoadingScreenCo
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.DeleteDialogBox
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.rename_dialog.RenameDialogBox
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.rename_dialog.RenameDialogViewModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun PreviewAlbumPage(
@@ -41,6 +43,7 @@ fun PreviewAlbumPage(
 
     val uiState = currentUiState as PreviewAlbumUiState.Success
     val renameUiState by renameVm.uiState.collectAsState()
+    val coroutineScope = rememberCoroutineScope()
     var uriPhotosToBeAdded by remember { mutableStateOf<List<Uri>?>(null) }
     val launcher = if (uiState.album.photos.size <= MAX_PHOTOS_PER_ALBUM - 2)
         rememberLauncherForActivityResult(
@@ -71,12 +74,18 @@ fun PreviewAlbumPage(
         onClickAddPhotos = { launchImagePicker() },
         onClickRemovePhoto = { vm.togglePhotoDeleteDialog(true) },
         onClickChangeEffect = {
-            vm.setAlbumToManage()
-            onClickChangeEffect(uiState.currentPhotoIndex)
+            val currentPhotoIndex = uiState.currentPhotoIndex
+            coroutineScope.launch {
+                vm.setAlbumToManage()
+                onClickChangeEffect(currentPhotoIndex)
+            }
         },
         onClickChangeReferencePhoto = {
-            vm.setAlbumToManage()
-            onClickChangeReferencePhoto(uiState.currentPhotoIndex)
+            val currentPhotoIndex = uiState.currentPhotoIndex
+            coroutineScope.launch {
+                vm.setAlbumToManage()
+                onClickChangeReferencePhoto(currentPhotoIndex)
+            }
         },
         onClickDeleteAlbum = { vm.toggleDeleteAlbumDialog(true) },
         onChangeCurrentPhoto = { vm.setCurrentPhoto(it) },

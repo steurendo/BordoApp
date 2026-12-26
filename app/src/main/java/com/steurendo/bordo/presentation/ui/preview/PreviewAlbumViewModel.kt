@@ -125,10 +125,7 @@ class PreviewAlbumViewModel @AssistedInject constructor(
         }
     }
 
-    fun setAlbumToManage() {
-        viewModelScope.launch {
-            val album = albumFlow.first()
-            setCurrentAlbumManagementUseCase.invoke(album)
-        }
+    suspend fun setAlbumToManage() {
+        setCurrentAlbumManagementUseCase.invoke(albumFlow.first())
     }
 }
