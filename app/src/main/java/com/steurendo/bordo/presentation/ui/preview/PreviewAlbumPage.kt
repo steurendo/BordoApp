@@ -13,7 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import com.steurendo.bordo.R
-import com.steurendo.bordo.app.BordoApplication.Companion.MAX_PHOTOS_PER_ALBUM
+import com.steurendo.bordo.domain.model.MAX_PHOTOS_PER_ALBUM
 import com.steurendo.bordo.presentation.common.shared_components.LoadingScreenContent
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.DeleteDialogBox
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.rename_dialog.RenameDialogBox

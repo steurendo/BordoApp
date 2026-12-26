@@ -3,6 +3,8 @@ package com.steurendo.bordo.presentation.ui.crop_photo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.steurendo.bordo.domain.cropping.CropCorner
+import com.steurendo.bordo.domain.cropping.CropSide
 import com.steurendo.bordo.presentation.common.shared_models.getPhoto
 import com.steurendo.bordo.presentation.common.shared_modules.PinchCornersReactor
 
@@ -23,14 +25,14 @@ fun PhotoCroppingPage(
         },
         onChangeCroppingMode = { vm.setCroppingMode(it) },
         pinchCornersReactor = PinchCornersReactor(
-            onPinchLeftTop = { x, y -> vm.pinchLeftTop(offsetX = x, offsetY = y) },
-            onPinchRightTop = { x, y -> vm.pinchRightTop(offsetX = x, offsetY = y) },
-            onPinchBottomRight = { x, y -> vm.pinchBottomRight(offsetX = x, offsetY = y) },
-            onPinchBottomLeft = { x, y -> vm.pinchBottomLeft(offsetX = x, offsetY = y) },
-            onPinchLeft = { x, _ -> vm.pinchLeft(offsetX = x, state = uiState) },
-            onPinchTop = { _, y -> vm.pinchTop(offsetY = y, state = uiState) },
-            onPinchRight = { x, _ -> vm.pinchRight(offsetX = x, state = uiState) },
-            onPinchBottom = { _, y -> vm.pinchBottom(offsetY = y, state = uiState) },
+            onPinchLeftTop = { x, y -> vm.pinchCorner(CropCorner.LeftTop, offsetX = x, offsetY = y) },
+            onPinchRightTop = { x, y -> vm.pinchCorner(CropCorner.RightTop, offsetX = x, offsetY = y) },
+            onPinchBottomRight = { x, y -> vm.pinchCorner(CropCorner.BottomRight, offsetX = x, offsetY = y) },
+            onPinchBottomLeft = { x, y -> vm.pinchCorner(CropCorner.BottomLeft, offsetX = x, offsetY = y) },
+            onPinchLeft = { x, _ -> vm.pinchSide(CropSide.Left, offset = x) },
+            onPinchTop = { _, y -> vm.pinchSide(CropSide.Top, offset = y) },
+            onPinchRight = { x, _ -> vm.pinchSide(CropSide.Right, offset = x) },
+            onPinchBottom = { _, y -> vm.pinchSide(CropSide.Bottom, offset = y) },
         ),
         moveCropMask = { x, y -> vm.moveCropMask(offsetX = x, offsetY = y) },
         photo = uiState.album.getPhoto(uiState.photoIndex),

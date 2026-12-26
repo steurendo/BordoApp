@@ -2,6 +2,8 @@ package com.steurendo.bordo.domain.model
 
 import java.util.Date
 
+const val MAX_PHOTOS_PER_ALBUM: Int = 20
+
 data class Album(
     val id: Int = 0,
     val name: String,

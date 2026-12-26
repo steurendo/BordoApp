@@ -29,6 +29,7 @@ The app follows Clean Architecture, with the layers as packages of `:app` (under
 
 - `domain/`
   - `model`: `Album`, `AlbumPhoto`, `CropMask`, `PhotoSize`, `PaddingEffect`, `EffectParams` (sealed).
+  - `cropping`: `CropMaskEditor`, the crop geometry (dragging sides and corners, moving, fitting to the reference ratio).
   - `repository`: the repository interfaces.
   - `usecases`: single-purpose classes with `operator fun invoke`, grouped in `albums`, `album_management`, `gallery`, `intro` and `io`.
 - `data/`
@@ -46,7 +47,7 @@ The app follows Clean Architecture, with the layers as packages of `:app` (under
 - `utils/`: `Logger`, `ImagePadding` and bitmap helpers, used by all layers.
 - `app/`: `BordoApplication`.
 
-ViewModels talk to use cases, not to repositories. The exception is `RenameDialogViewModel`, which uses `AlbumManagementRepository` directly. `domain` must stay free of Android types: photo URIs are plain strings there, and bitmaps are handled only in `data` and `presentation`. The only indirect dependency left is `utils/Logger`.
+ViewModels talk to use cases, not to repositories. `domain` must stay free of Android types: photo URIs are plain strings there, and bitmaps are handled only in `data` and `presentation`. The only indirect dependency left is `utils/Logger`.
 
 Preferences go through `PreferencesRepository`, which exposes one getter and setter per preference. Its implementation uses the DataStore-backed `AppPreferences` object and sets the defaults; a preference without a default is exposed as a nullable `Flow`.
 

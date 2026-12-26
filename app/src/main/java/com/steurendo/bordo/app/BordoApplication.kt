@@ -8,6 +8,5 @@ import dagger.hilt.android.HiltAndroidApp
 class BordoApplication : Application() {
     companion object {
         val USING_LEGACY_BLUR: Boolean = Build.VERSION.SDK_INT <= Build.VERSION_CODES.S
-        const val MAX_PHOTOS_PER_ALBUM: Int = 20
     }
 }

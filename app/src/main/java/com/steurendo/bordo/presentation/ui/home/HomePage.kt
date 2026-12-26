@@ -16,7 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.steurendo.bordo.R.string
-import com.steurendo.bordo.app.BordoApplication.Companion.MAX_PHOTOS_PER_ALBUM
+import com.steurendo.bordo.domain.model.MAX_PHOTOS_PER_ALBUM
 import com.steurendo.bordo.presentation.common.shared_components.LoadingScreenContent
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.GenerateAlbumDialogBox
 import com.steurendo.bordo.presentation.common.shared_components.dialogs.ProgressDialogBox

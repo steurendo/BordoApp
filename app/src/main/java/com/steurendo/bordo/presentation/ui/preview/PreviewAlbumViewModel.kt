@@ -3,7 +3,7 @@ package com.steurendo.bordo.presentation.ui.preview
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.steurendo.bordo.app.BordoApplication.Companion.MAX_PHOTOS_PER_ALBUM
+import com.steurendo.bordo.domain.model.MAX_PHOTOS_PER_ALBUM
 import com.steurendo.bordo.domain.model.Album
 import com.steurendo.bordo.domain.usecases.album_management.GetCurrentAlbumManagementUseCase
 import com.steurendo.bordo.domain.usecases.album_management.SetCurrentAlbumManagementUseCase
