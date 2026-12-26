@@ -3,7 +3,6 @@ package com.steurendo.bordo.domain.cropping
 import com.steurendo.bordo.domain.model.AlbumPhoto
 import com.steurendo.bordo.domain.model.CropMask
 import com.steurendo.bordo.domain.model.aspectRatio
-import kotlin.math.abs
 
 enum class CropSide { Left, Top, Right, Bottom }
 
@@ -38,10 +37,8 @@ class CropMaskEditor(
         )
     }
 
-    fun resizeSide(mask: CropMask, side: CropSide, offset: Float): CropMask {
-        val max = MAX_CROPPED_FRACTION - mask[side.opposite]
-        return mask.with(side, (mask[side] + side.inward(offset)).coerceIn(0f, max))
-    }
+    fun resizeSide(mask: CropMask, side: CropSide, offset: Float): CropMask =
+        mask.with(side, (mask[side] + side.inward(offset)).coerceIn(0f, mask.maxOf(side)))
 
     fun resizeCorner(
         mask: CropMask,
@@ -65,33 +62,21 @@ class CropMaskEditor(
 
         val amountX = corner.horizontal.inward(offsetX) * photo.width
         val amountY = corner.vertical.inward(offsetY) * photo.height
-        val deltaY = (amountX + amountY) / (referenceAspectRatio + 1)
-        val deltaX = referenceAspectRatio * deltaY
-        var x = startX + deltaX / photo.width
-        var y = startY + deltaY / photo.height
+        val widthPerDelta = photo.width / referenceAspectRatio
+        val minDelta = maxOf(-startX * widthPerDelta, -startY * photo.height)
+        val maxDelta = minOf(
+            (mask.maxOf(corner.horizontal) - startX) * widthPerDelta,
+            (mask.maxOf(corner.vertical) - startY) * photo.height
+        )
+        val delta = ((amountX + amountY) / (referenceAspectRatio + 1)).coerceIn(minDelta, maxDelta)
 
-        val coercedX = x.coerceIn(0f, 1f)
-        val coercedY = y.coerceIn(0f, 1f)
-        val exceedsX = x != coercedX
-        val exceedsY = y != coercedY
-        if (exceedsX && exceedsY) {
-            // The side exceeding the most is stopped at the border, the other one follows it
-            if (abs(coercedX - x) > abs(coercedY - y)) {
-                x = coercedX
-                y = startY + (x - startX) / referenceAspectRatio * photo.aspectRatio
-            } else {
-                y = coercedY
-                x = startX + (y - startY) * referenceAspectRatio / photo.aspectRatio
-            }
-        } else if (exceedsX) {
-            x = coercedX
-            y = startY + (x - startX) / referenceAspectRatio
-        } else if (exceedsY) {
-            y = coercedY
-            x = startX + (y - startY) * referenceAspectRatio
-        }
+        val x = (startX + delta / widthPerDelta).coerceAtLeast(0f)
+        val y = (startY + delta / photo.height).coerceAtLeast(0f)
         return mask.with(corner.horizontal, x).with(corner.vertical, y)
     }
+
+    private fun CropMask.maxOf(side: CropSide): Float =
+        (MAX_CROPPED_FRACTION - this[side.opposite]).coerceAtLeast(this[side])
 
     private val CropSide.opposite: CropSide
         get() = when (this) {
