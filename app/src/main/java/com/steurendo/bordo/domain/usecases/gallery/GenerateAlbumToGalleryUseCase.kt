@@ -4,15 +4,20 @@ import com.steurendo.bordo.domain.model.Album
 import com.steurendo.bordo.domain.model.computedAspectRatio
 import com.steurendo.bordo.domain.model.getReferencePhoto
 import com.steurendo.bordo.domain.repository.GalleryRepository
+import com.steurendo.bordo.domain.usecases.albums.IsAlbumNameValidUseCase
 import javax.inject.Inject
 
 class GenerateAlbumToGalleryUseCase @Inject constructor(
-    private val galleryRepository: GalleryRepository
+    private val galleryRepository: GalleryRepository,
+    private val isAlbumNameValidUseCase: IsAlbumNameValidUseCase
 ) {
     suspend operator fun invoke(album: Album): Boolean {
+        if (!isAlbumNameValidUseCase(album.name))
+            return false
+
         val albumAspectRatio = album.getReferencePhoto().computedAspectRatio
 
-        if (!galleryRepository.prepareAlbumDirectory(album.name))
+        if (!galleryRepository.clearAlbumDirectory(album.name))
             return false
 
         var success = true

@@ -96,6 +96,15 @@ fun HomePage(
     if (uiState.visibleSuccessPanel) SplashSuccessPanel(onFinished = {
         vm.toggleVisibleSuccessPanel(false)
     })
+
+    val messageGenerationFailed = stringResource(string.msg_generation_failed, albumToGenerate.name)
+    LaunchedEffect(uiState.generationFailed) {
+        if (uiState.generationFailed) {
+            Toast.makeText(context, messageGenerationFailed, Toast.LENGTH_LONG).show()
+            vm.toggleGenerationFailed(false)
+        }
+    }
+
     DoubleBackPressedHandler(onDoubleBack = { (context as Activity).finishAndRemoveTask() })
 }
 

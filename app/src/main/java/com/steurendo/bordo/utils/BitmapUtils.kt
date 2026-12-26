@@ -1,26 +1,23 @@
 package com.steurendo.bordo.utils
 
 import android.graphics.Bitmap
-import android.graphics.Rect
 import androidx.core.graphics.scale
 import com.steurendo.bordo.domain.model.CropMask
 import kotlin.math.roundToInt
 
-val Bitmap.aspectRatio: Float
-    get() = this.width.toFloat() / this.height
-
 fun Bitmap.crop(cropMask: CropMask): Bitmap {
+    val x = (cropMask.left * this.width).roundToInt().coerceIn(0, this.width - 1)
+    val y = (cropMask.top * this.height).roundToInt().coerceIn(0, this.height - 1)
     return Bitmap.createBitmap(
         this,
-        (cropMask.left * this.width).roundToInt(),
-        (cropMask.top * this.height).roundToInt(),
-        (this.width * (1 - (cropMask.left + cropMask.right))).roundToInt(),
+        x,
+        y,
+        (this.width * (1 - (cropMask.left + cropMask.right))).roundToInt()
+            .coerceIn(1, this.width - x),
         (this.height * (1 - (cropMask.top + cropMask.bottom))).roundToInt()
+            .coerceIn(1, this.height - y)
     )
 }
-
-fun Bitmap.crop(rect: Rect): Bitmap =
-    Bitmap.createBitmap(this, rect.left, rect.top, rect.width(), rect.height())
 
 fun Bitmap.scale(factor: Float): Bitmap =
     this.scale((this.width * factor).toInt(), (this.height * factor).toInt())

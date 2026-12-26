@@ -11,5 +11,6 @@ sealed interface HomeUiState {
         val showGenerateDialog: Boolean = false,
         val visibleProgressDialog: Boolean = false,
         val visibleSuccessPanel: Boolean = false,
+        val generationFailed: Boolean = false,
     ) : HomeUiState
 }

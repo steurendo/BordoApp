@@ -58,7 +58,7 @@ This is the main thing to understand before touching any flow:
 - `AlbumsRepository` (`OfflineAlbumsRepository`) holds the saved albums in Room, exposed as `Flow`s. Use cases are in `domain/usecases/albums`.
 - `AlbumManagementRepository` is an in-memory singleton holding the one album currently being created or edited. Use cases are in `domain/usecases/album_management`.
 
-The editing screens (layout definition, crop, effect selection) do not receive the album through navigation: destinations only carry indices, ids and flags. The previous screen must call `SetCurrentAlbumManagementUseCase` before navigating. The repository's `album` is `lateinit`, so reading it before it is set crashes, and it does not survive process death.
+The editing screens (layout definition, crop, effect selection) do not receive the album through navigation: destinations only carry indices, ids and flags. The previous screen must call `SetCurrentAlbumManagementUseCase` before navigating. Every `setAlbum` also writes the album to `current_album.json` in `noBackupFilesDir`, and `getAlbum` falls back to that file, so the screens can be restored after process death. Reading it when it was never set still crashes.
 
 `changeMode` on the destinations tells whether the editing screens are working on an already saved album (`true`, opened from the preview, saved with `UpdateAlbumUseCase` from the layout screen and `UpsertAlbumUseCase` from the effect screen) or on a new one (`false`, saved at the end with `PersistAlbumUseCase`).
 
@@ -76,7 +76,7 @@ There is one `albums` table; photos and effect parameters are stored as Gson JSO
 
 ### Padding effects
 
-`utils/ImagePadding.kt` renders the exported bitmaps, and `ImplGalleryRepository.exportPhoto` uses it to write one JPEG. `GenerateAlbumToGalleryUseCase` runs the export over the album into `DCIM/Bordo/<album name>`, deleting an existing folder of the same name first. The on-screen preview is a separate Compose implementation (`FramedPhotoDisplayer`, `AdaptiveAsyncImage`), so visual changes to an effect must be made in both. Blur previews also have a legacy branch for API 31 and below (`USING_LEGACY_BLUR` in `presentation/common/shared_modules`).
+`utils/ImagePadding.kt` renders the exported bitmaps, and `ImplGalleryRepository.exportPhoto` uses it to write one JPEG. `GenerateAlbumToGalleryUseCase` runs the export over the album into `DCIM/Bordo/<album name>`, deleting the images the app had already exported there first. It works only through `MediaStore`, because direct file access to shared storage fails on API 29. `IsAlbumNameValidUseCase` rejects names that cannot be a folder name. Exports are limited to about 50 megapixels (`ImagePadding.getExportScale`). The on-screen preview is a separate Compose implementation (`FramedPhotoDisplayer`, `AdaptiveAsyncImage`), so visual changes to an effect must be made in both. Blur previews also have a legacy branch for API 31 and below (`USING_LEGACY_BLUR` in `presentation/common/shared_modules`).
 
 `EffectParams` is polymorphic and is serialized through `EffectParamsParser`. Adding an effect means updating `PaddingEffect`, `EffectParams.init`, both directions of `EffectParamsParser`, `ImagePadding`, and the effect selection and preview UI.
 

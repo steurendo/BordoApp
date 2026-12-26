@@ -57,6 +57,9 @@ class HomeViewModel @Inject constructor(
     fun toggleVisibleSuccessPanel(visible: Boolean) =
         _uiState.update { it.copy(visibleSuccessPanel = visible) }
 
+    fun toggleGenerationFailed(failed: Boolean) =
+        _uiState.update { it.copy(generationFailed = failed) }
+
     suspend fun initNewAlbumFromUriPhotos(uriPhotos: List<Uri>): AlbumUiModel {
         return AlbumUiModel(
             photos = uriPhotos.map { uriPhoto ->
@@ -77,10 +80,16 @@ class HomeViewModel @Inject constructor(
     fun generateAlbumToGallery(album: AlbumUiModel) {
         viewModelScope.launch {
             _uiState.update { it.copy(visibleProgressDialog = true) }
-            withContext(Dispatchers.IO) {
+            val generated = withContext(Dispatchers.IO) {
                 generateAlbumToGalleryUseCase.invoke(album.toDomain())
             }
-            _uiState.update { it.copy(visibleProgressDialog = false, visibleSuccessPanel = true) }
+            _uiState.update {
+                it.copy(
+                    visibleProgressDialog = false,
+                    visibleSuccessPanel = generated,
+                    generationFailed = !generated
+                )
+            }
         }
     }
 }

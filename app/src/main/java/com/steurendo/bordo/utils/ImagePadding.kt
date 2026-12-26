@@ -3,21 +3,40 @@ package com.steurendo.bordo.utils
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.Rect
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.scale
 import com.google.android.renderscript.Toolkit
 import com.steurendo.bordo.domain.model.BlurEffectParams
+import com.steurendo.bordo.domain.model.CropMask
 import com.steurendo.bordo.domain.model.EffectParams
 import com.steurendo.bordo.domain.model.PaddingEffect
 import com.steurendo.bordo.domain.model.WhiteBlackEffectParams
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 object ImagePadding {
     private const val MAX_BLUR_RADIUS_ALLOWED = 25
     private const val NORMALIZED_IMAGE_SIZE = 400
+    private const val MAX_EXPORT_PIXELS = 50_000_000f
     const val RADIUS_PER_SIZE_RATIO = MAX_BLUR_RADIUS_ALLOWED.toFloat() / NORMALIZED_IMAGE_SIZE
+
+    fun getExportScale(
+        width: Int,
+        height: Int,
+        cropMask: CropMask,
+        outputAspectRatio: Float
+    ): Float {
+        val croppedWidth = width * (1 - (cropMask.left + cropMask.right))
+        val croppedHeight = height * (1 - (cropMask.top + cropMask.bottom))
+        val outputWidth = max(croppedWidth, croppedHeight * outputAspectRatio)
+        val outputHeight = max(croppedHeight, croppedWidth / outputAspectRatio)
+        val pixels = max(width.toFloat() * height, outputWidth * outputHeight)
+        return min(1f, sqrt(MAX_EXPORT_PIXELS / pixels))
+    }
 
     fun getPaddedImage(
         image: Bitmap,
@@ -25,42 +44,49 @@ object ImagePadding {
         effect: PaddingEffect,
         params: EffectParams
     ): Bitmap {
-        val outImg = getPaddingBackground(image, outputAspectRatio, effect, params)
+        val outImg = createBitmap(
+            max(image.width, (image.height * outputAspectRatio).roundToInt()),
+            max(image.height, (image.width / outputAspectRatio).roundToInt())
+        )
+        val canvas = Canvas(outImg)
+        when (effect) {
+            PaddingEffect.WhiteBlack ->
+                canvas.drawColor(if ((params as WhiteBlackEffectParams).isBlack) Color.BLACK else Color.WHITE)
+
+            PaddingEffect.Blur ->
+                canvas.drawBlurredBackground(image, (params as BlurEffectParams).blurRadius)
+        }
         val offsetW = (outImg.width - image.width) / 2
         val offsetH = (outImg.height - image.height) / 2
-        val canvas = Canvas(outImg)
         canvas.drawBitmap(image, offsetW.toFloat(), offsetH.toFloat(), null)
         return outImg
     }
 
-    private fun getPaddingBackground(
-        image: Bitmap,
-        outputAspectRatio: Float,
-        effect: PaddingEffect,
-        params: EffectParams
-    ): Bitmap {
-        val outImg = cropAndScaleImage(image, outputAspectRatio)
-        return when (effect) {  // Applying effect
-            PaddingEffect.WhiteBlack -> {
-                val background = generateWhiteBlackImage(
-                    outImg.width,
-                    outImg.height,
-                    isBlack = (params as WhiteBlackEffectParams).isBlack
-                )
-                if (outImg !== image) outImg.recycle()
-                background
-            }
-
-            PaddingEffect.Blur -> outImg.blur(radiusFactor = (params as BlurEffectParams).blurRadius)
+    private fun Canvas.drawBlurredBackground(image: Bitmap, radiusFactor: Float) {
+        val paint = Paint(Paint.FILTER_BITMAP_FLAG)
+        val cropRect = getCenterCropRect(image, this.width.toFloat() / this.height)
+        val outputRect = Rect(0, 0, this.width, this.height)
+        val radius = (MAX_BLUR_RADIUS_ALLOWED * radiusFactor).toInt()
+        if (radius == 0) {
+            drawBitmap(image, cropRect, outputRect, paint)
+            return
         }
-    }
 
-
-    private fun generateWhiteBlackImage(width: Int, height: Int, isBlack: Boolean): Bitmap {
-        val outImg = createBitmap(width, height)
-        val canvas = Canvas(outImg)
-        canvas.drawColor(if (isBlack) Color.BLACK else Color.WHITE)
-        return outImg
+        val scaleFactor = NORMALIZED_IMAGE_SIZE.toFloat() / min(this.width, this.height)
+        val downscaledImage = createBitmap(
+            (this.width * scaleFactor).roundToInt(),
+            (this.height * scaleFactor).roundToInt()
+        )
+        Canvas(downscaledImage).drawBitmap(
+            image,
+            cropRect,
+            Rect(0, 0, downscaledImage.width, downscaledImage.height),
+            paint
+        )
+        val blurredImage = Toolkit.blur(downscaledImage, radius)
+        downscaledImage.recycle()
+        drawBitmap(blurredImage, null, outputRect, paint)
+        blurredImage.recycle()
     }
 
     fun Bitmap.blur(radiusFactor: Float): Bitmap {
@@ -82,34 +108,11 @@ object ImagePadding {
         return rescaledImage
     }
 
-    private fun cropAndScaleImage(image: Bitmap, aspectRatio: Float): Bitmap {
-        if (image.aspectRatio == aspectRatio)
-            return image
-        val cropRect: Rect = when (image.aspectRatio < aspectRatio) {
-            true -> {
-                val outHeight = (image.height * image.aspectRatio / aspectRatio).toInt()
-                val outTop = ((image.height - outHeight) / 2)
-                Rect(
-                    0,
-                    outTop,
-                    image.width,
-                    outTop + outHeight
-                )
-            }
-
-            false -> {
-                val outWidth = (image.width / image.aspectRatio * aspectRatio).toInt()
-                val outLeft = (image.width - outWidth) / 2
-                Rect(
-                    outLeft,
-                    0,
-                    outLeft + outWidth,
-                    image.height
-                )
-            }
-        }
-        val scaleFactor =
-            max(aspectRatio, image.aspectRatio) / min(aspectRatio, image.aspectRatio)
-        return image.crop(cropRect).scale(scaleFactor)
+    private fun getCenterCropRect(image: Bitmap, aspectRatio: Float): Rect {
+        val width = min(image.width, (image.height * aspectRatio).roundToInt()).coerceAtLeast(1)
+        val height = min(image.height, (image.width / aspectRatio).roundToInt()).coerceAtLeast(1)
+        val left = (image.width - width) / 2
+        val top = (image.height - height) / 2
+        return Rect(left, top, left + width, top + height)
     }
 }

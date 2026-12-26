@@ -7,6 +7,7 @@
     <string name="selected_photos_count">Selected photos: </string>
     <string name="renamedialog_select_name">Name the new album</string>
     <string name="renamedialog_confirm">Confirm</string>
+    <string name="renamedialog_invalid_name">This name contains characters that are not allowed or is too long</string>
     <string name="button_delete_album">Delete</string>
     <string name="msg_delete_album">Delete album \"%1$s\"?</string>
     <string name="effect_selection">Filling effect selection</string>
@@ -18,6 +19,7 @@
     <string name="button_generate_album">Generate</string>
     <string name="msg_generate_album">Generate album \"%1$s\"?</string>
     <string name="msg_generated">Generated album \"%1$s\" inside Pictures folder</string>
+    <string name="msg_generation_failed">Not all the photos of album \"%1$s\" could be generated</string>
     <string name="menu_change_reference">Change reference photo</string>
     <string name="menu_change_effect">Change padding effect</string>
     <string name="menu_add_photos">Add photos</string>

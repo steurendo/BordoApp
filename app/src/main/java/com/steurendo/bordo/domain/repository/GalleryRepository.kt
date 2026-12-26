@@ -5,7 +5,7 @@ import com.steurendo.bordo.domain.model.EffectParams
 import com.steurendo.bordo.domain.model.PaddingEffect
 
 interface GalleryRepository {
-    suspend fun prepareAlbumDirectory(albumName: String): Boolean
+    suspend fun clearAlbumDirectory(albumName: String): Boolean
     suspend fun exportPhoto(
         photo: AlbumPhoto,
         aspectRatio: Float,

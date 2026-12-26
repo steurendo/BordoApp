@@ -48,12 +48,13 @@ class DefineLayoutViewModel @AssistedInject constructor(
 
     init {
         val album: Album = checkNotNull(getCurrentAlbumManagementUseCase.invoke())
+        val selectedPhotoIndex = navKey.selectedPhotoIndex.coerceIn(album.photos.indices)
         _uiState.update {
             it.copy(
                 changeMode = navKey.changeMode,
                 album = album.toUiModel(),
-                selectedPhotoIndex = navKey.selectedPhotoIndex,
-                canChangeReferencePhoto = album.referencePhotoIndex != navKey.selectedPhotoIndex,
+                selectedPhotoIndex = selectedPhotoIndex,
+                canChangeReferencePhoto = album.referencePhotoIndex != selectedPhotoIndex,
                 visibleAddPhotosButton = album.photos.size < MAX_PHOTOS_PER_ALBUM,
             )
         }

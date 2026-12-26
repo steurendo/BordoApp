@@ -27,7 +27,7 @@ The padding pipeline lives in [`utils/ImagePadding.kt`](app/src/main/java/com/st
 
 1. The output canvas is derived from the reference picture's aspect ratio.
 2. A background of that size is produced, either as a flat colour or by centre-cropping, scaling and blurring the photo itself.
-3. The original photo is drawn centred on top of that background, unmodified.
+3. The original photo is drawn centred on top of that background. Very large results are scaled down to about 50 megapixels to fit in memory.
 
 The blur is computed with the RenderScript Intrinsics Replacement Toolkit rather than a Compose or Canvas effect, because the result has to be baked into the exported bitmap and not just rendered on screen.
 
@@ -73,10 +73,9 @@ Requirements:
 
 | Permission | Why it is needed |
 | --- | --- |
-| `READ_MEDIA_IMAGES` (API 33+) | Read the photos the user picks for an album |
-| `READ_EXTERNAL_STORAGE` (up to API 32) | The same, on older Android versions |
-| `READ_MEDIA_VISUAL_USER_SELECTED` (API 34+) | Work with a user-selected subset of photos instead of the whole gallery |
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Send crash reports; added to the final manifest by Firebase Crashlytics |
+
+Photos are chosen through the system photo picker, so no storage permission is requested. Photos and albums are excluded from Android's cloud backup.
 
 The app never uploads photos, album metadata or generated images. Crashlytics sends Google crash details, device and app information, installation identifiers and app session data. The full privacy policy is published [here](https://steurendo.github.io/BordoApp/).
 

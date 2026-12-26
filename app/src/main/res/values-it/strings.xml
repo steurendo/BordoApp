@@ -8,6 +8,7 @@
     <string name="selected_photos_count">Foto selezionate: </string>
     <string name="renamedialog_select_name">Dai un nome al nuovo album</string>
     <string name="renamedialog_confirm">Conferma</string>
+    <string name="renamedialog_invalid_name">Il nome contiene caratteri non ammessi o è troppo lungo</string>
     <string name="button_delete_album">Elimina</string>
     <string name="msg_delete_album">Eliminare l\'album \"%1$s\"?</string>
     <string name="effect_selection">Selezione effetto riempimento</string>
@@ -19,6 +20,7 @@
     <string name="button_generate_album">Genera</string>
     <string name="msg_generate_album">Generare album \"%1$s\"?</string>
     <string name="msg_generated">Album \"%1$s\" generato all\'interno della cartella Pictures</string>
+    <string name="msg_generation_failed">Non è stato possibile generare tutte le foto dell\'album \"%1$s\"</string>
     <string name="menu_change_reference">Cambia foto di riferimento</string>
     <string name="menu_change_effect">Cambia effetto riempimento</string>
     <string name="menu_add_photos">Aggiungi foto</string>

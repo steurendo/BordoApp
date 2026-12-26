@@ -7,6 +7,7 @@ import com.steurendo.bordo.domain.usecases.album_management.GetCurrentAlbumManag
 import com.steurendo.bordo.domain.usecases.albums.GetAllAlbumsUseCase
 import com.steurendo.bordo.domain.usecases.albums.GetDefaultAlbumNameUseCase
 import com.steurendo.bordo.domain.usecases.albums.IsAlbumNameAvailableUseCase
+import com.steurendo.bordo.domain.usecases.albums.IsAlbumNameValidUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +23,8 @@ class RenameDialogViewModel @Inject constructor(
     private val getCurrentAlbumManagementUseCase: GetCurrentAlbumManagementUseCase,
     private val getAllAlbumsUseCase: GetAllAlbumsUseCase,
     private val getDefaultAlbumNameUseCase: GetDefaultAlbumNameUseCase,
-    private val isAlbumNameAvailableUseCase: IsAlbumNameAvailableUseCase
+    private val isAlbumNameAvailableUseCase: IsAlbumNameAvailableUseCase,
+    private val isAlbumNameValidUseCase: IsAlbumNameValidUseCase
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(RenameDialogUiState())
     val uiState: StateFlow<RenameDialogUiState> = _uiState.asStateFlow()
@@ -39,7 +41,7 @@ class RenameDialogViewModel @Inject constructor(
                     else getCurrentAlbumManagementUseCase().name
                 return@update it.copy(
                     defaultName = defaultName,
-                    isNameAvailable = isNameAccepted(it.name)
+                    isNameAvailable = isNameAvailable(it.name, defaultName)
                 )
             }
         }
@@ -50,17 +52,19 @@ class RenameDialogViewModel @Inject constructor(
     fun setName(name: String) = _uiState.update {
         it.copy(
             name = name,
-            isNameAvailable = isNameAccepted(name)
+            isNameAvailable = isNameAvailable(name, it.defaultName),
+            isNameValid = name.isBlank() || isAlbumNameValidUseCase(name.trim())
         )
     }
 
     fun resetName() = _uiState.update {
         it.copy(
             name = "",
-            isNameAvailable = true
+            isNameAvailable = true,
+            isNameValid = true
         )
     }
 
-    private fun isNameAccepted(name: String): Boolean =
-        name == "" || isAlbumNameAvailableUseCase(name, usedNames)
+    private fun isNameAvailable(name: String, currentName: String): Boolean =
+        name.isBlank() || isAlbumNameAvailableUseCase(name.trim(), usedNames - currentName)
 }

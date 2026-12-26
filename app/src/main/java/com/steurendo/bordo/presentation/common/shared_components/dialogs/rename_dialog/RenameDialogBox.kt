@@ -53,7 +53,10 @@ fun RenameDialogBox(
             TextField(
                 value = uiState.name,
                 singleLine = true,
-                isError = !uiState.isNameAvailable,
+                isError = !uiState.isNameAvailable || !uiState.isNameValid,
+                supportingText = if (uiState.isNameValid) null else {
+                    { Text(text = stringResource(id = string.renamedialog_invalid_name)) }
+                },
                 modifier = Modifier
                     .fillMaxWidth()
                     .scrollable(
@@ -83,10 +86,10 @@ fun RenameDialogBox(
             Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.End) {
                 CustomButton(
                     onClick = {
-                        onConfirm(if (uiState.name == "") uiState.defaultName else uiState.name)
+                        onConfirm(uiState.name.trim().ifEmpty { uiState.defaultName })
                         onDismiss()
                     },
-                    enabled = uiState.isNameAvailable
+                    enabled = uiState.isNameAvailable && uiState.isNameValid
                 ) {
                     Text(text = stringResource(id = string.renamedialog_confirm))
                 }

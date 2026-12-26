@@ -1,15 +1,14 @@
 package com.steurendo.bordo.data.repository
 
-import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.net.toUri
 import com.steurendo.bordo.domain.model.AlbumPhoto
+import com.steurendo.bordo.domain.model.CropMask
 import com.steurendo.bordo.domain.model.EffectParams
 import com.steurendo.bordo.domain.model.PaddingEffect
 import com.steurendo.bordo.domain.repository.GalleryRepository
@@ -19,7 +18,6 @@ import com.steurendo.bordo.utils.crop
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.File
 import javax.inject.Inject
 
 class ImplGalleryRepository @Inject constructor(
@@ -28,44 +26,24 @@ class ImplGalleryRepository @Inject constructor(
     private val contentResolver = context.contentResolver
 
     companion object {
-        private const val USE_DCIM = true
-        private const val WORKING_FOLDER_NAME = "Bordo"
-        private val WORKING_DIRECTORY =
-            File(
-                Environment.getExternalStoragePublicDirectory(if (USE_DCIM) Environment.DIRECTORY_DCIM else Environment.DIRECTORY_PICTURES),
-                WORKING_FOLDER_NAME
-            )
+        private const val WORKING_FOLDER_PATH = "DCIM/Bordo"
     }
 
-    override suspend fun prepareAlbumDirectory(albumName: String): Boolean {
-        Logger.setTag("generateAlbumToGallery")
-        val workingDir = WORKING_DIRECTORY
-        workingDir.exists().let { existing ->
-            Logger.i("Working directory \"${workingDir.name}\": ${if (existing) "existing" else "not existing"}")
-            if (!existing) {
-                workingDir.mkdir()
-                if (workingDir.exists())
-                    Logger.d("Initializing working directory \"${WORKING_FOLDER_NAME}\": success")
-                else
-                    Logger.e("Initializing working directory \"${WORKING_FOLDER_NAME}\": failed")
+    override suspend fun clearAlbumDirectory(albumName: String): Boolean =
+        withContext(Dispatchers.IO) {
+            try {
+                val deleted = contentResolver.delete(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+                    "${MediaStore.Images.Media.RELATIVE_PATH} = ?",
+                    arrayOf(getAlbumRelativePath(albumName))
+                )
+                Logger.d("Deleted $deleted images of album \"$albumName\"", "clearAlbumDirectory")
+                true
+            } catch (e: Exception) {
+                Logger.e("Unable to clear album \"$albumName\": $e", "clearAlbumDirectory")
+                false
             }
         }
-        val albumDir = File(workingDir, albumName)
-        var success = true
-        albumDir.exists().let { existing ->
-            Logger.i("Album directory (${albumDir.name}): ${if (existing) "existing. Deleting..." else "not existing"}")
-            if (existing) albumDir.deleteRecursively()
-            albumDir.mkdir()
-            if (albumDir.exists())
-                Logger.d("Initializing album directory (${albumName}): success")
-            else {
-                Logger.e("Initializing album directory (${albumName}): failed")
-                success = false
-            }
-        }
-        Logger.restoreTag()
-        return success
-    }
 
     override suspend fun exportPhoto(
         photo: AlbumPhoto,
@@ -75,33 +53,57 @@ class ImplGalleryRepository @Inject constructor(
         albumName: String,
         fileName: String
     ): Boolean = withContext(Dispatchers.Default) {
-        val originalBitmap = getBitmapFromUri(photo.uriString.toUri())
-        val croppedBitmap = originalBitmap.crop(photo.cropMask)
-        if (croppedBitmap !== originalBitmap) originalBitmap.recycle()
+        try {
+            val originalBitmap = getBitmapFromUri(photo.uriString.toUri(), photo.cropMask, aspectRatio)
+            val croppedBitmap = originalBitmap.crop(photo.cropMask)
+            if (croppedBitmap !== originalBitmap) originalBitmap.recycle()
 
-        val outBitmap = ImagePadding.getPaddedImage(
-            image = croppedBitmap,
-            outputAspectRatio = aspectRatio,
-            effect = effect,
-            params = params
-        )
+            val outBitmap = ImagePadding.getPaddedImage(
+                image = croppedBitmap,
+                outputAspectRatio = aspectRatio,
+                effect = effect,
+                params = params
+            )
+            croppedBitmap.recycle()
 
-        val saved = saveBitmapImage(
-            contentResolver = contentResolver,
-            bitmap = outBitmap,
-            albumName = albumName,
-            fileName = fileName
-        )
-
-        if (croppedBitmap !== outBitmap) croppedBitmap.recycle()
-        outBitmap.recycle()
-
-        return@withContext saved
+            val saved = saveBitmapImage(
+                bitmap = outBitmap,
+                albumName = albumName,
+                fileName = fileName
+            )
+            outBitmap.recycle()
+            saved
+        } catch (e: Exception) {
+            Logger.e("Unable to export \"$fileName\": $e", "exportPhoto")
+            false
+        } catch (e: OutOfMemoryError) {
+            Logger.e("Not enough memory to export \"$fileName\": $e", "exportPhoto")
+            false
+        }
     }
 
-    private fun getBitmapFromUri(uri: Uri): Bitmap {
+    private fun getAlbumRelativePath(albumName: String): String = "$WORKING_FOLDER_PATH/$albumName/"
+
+    private fun getBitmapFromUri(uri: Uri, cropMask: CropMask, outputAspectRatio: Float): Bitmap {
         val src = ImageDecoder.createSource(contentResolver, uri)
-        val bitmap = ImageDecoder.decodeBitmap(src).copy(Bitmap.Config.ARGB_8888, false)
+        val decodedBitmap = ImageDecoder.decodeBitmap(src) { decoder, info, _ ->
+            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+            val scale = ImagePadding.getExportScale(
+                width = info.size.width,
+                height = info.size.height,
+                cropMask = cropMask,
+                outputAspectRatio = outputAspectRatio
+            )
+            if (scale < 1f)
+                decoder.setTargetSize(
+                    (info.size.width * scale).toInt().coerceAtLeast(1),
+                    (info.size.height * scale).toInt().coerceAtLeast(1)
+                )
+        }
+        val bitmap =
+            if (decodedBitmap.config == Bitmap.Config.ARGB_8888) decodedBitmap
+            else decodedBitmap.copy(Bitmap.Config.ARGB_8888, false)
+                .also { decodedBitmap.recycle() }
         Logger.d(
             "Bitmap obtained (Uri: ${uri}).\nWidth: ${bitmap.width}; Height: ${bitmap.height}",
             customTag = "getBitmapFromUri"
@@ -109,39 +111,34 @@ class ImplGalleryRepository @Inject constructor(
         return bitmap
     }
 
-    private fun saveBitmapImage(
-        contentResolver: ContentResolver,
-        bitmap: Bitmap,
-        albumName: String,
-        fileName: String
-    ): Boolean {
-        Logger.setTag("saveBitmapImage")
-        Logger.i("Saving new image \"$fileName\" into album \"$albumName\"")
-        val timestamp = System.currentTimeMillis()
-
-        // Tell the media scanner about the new file so that it is immediately available to the user.
-        val values = ContentValues()
-        values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
-        values.put(MediaStore.Images.Media.DATE_ADDED, timestamp)
-        values.put(MediaStore.Images.Media.DATE_TAKEN, timestamp)
-        val relativePath =
-            (if (USE_DCIM) "DCIM" else "Pictures") + "/${WORKING_FOLDER_NAME}/$albumName"
-        values.put(MediaStore.Images.Media.RELATIVE_PATH, relativePath)
-        values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
-        values.put(MediaStore.Images.Media.IS_PENDING, true)
+    private fun saveBitmapImage(bitmap: Bitmap, albumName: String, fileName: String): Boolean {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.DATE_TAKEN, System.currentTimeMillis())
+            put(MediaStore.Images.Media.RELATIVE_PATH, getAlbumRelativePath(albumName))
+            put(MediaStore.Images.Media.DISPLAY_NAME, fileName)
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
         val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
         if (uri == null) {
-            Logger.e("Failed to create new uri for image \"$fileName\"")
-            Logger.restoreTag()
+            Logger.e("Failed to create new uri for image \"$fileName\"", "saveBitmapImage")
             return false
         }
-        contentResolver.openOutputStream(uri)?.use { os ->
-            Logger.i("Compressing bitmap into jpeg")
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 100, os)
+
+        var saved = false
+        try {
+            val written = contentResolver.openOutputStream(uri)?.use { os ->
+                bitmap.compress(Bitmap.CompressFormat.JPEG, 100, os)
+            } ?: false
+            if (written) {
+                val published = ContentValues().apply {
+                    put(MediaStore.Images.Media.IS_PENDING, 0)
+                }
+                saved = contentResolver.update(uri, published, null, null) > 0
+            }
+        } finally {
+            if (!saved) contentResolver.delete(uri, null, null)
         }
-        values.put(MediaStore.Images.Media.IS_PENDING, false)
-        contentResolver.update(uri, values, null, null)
-        Logger.restoreTag()
-        return true
+        return saved
     }
 }
