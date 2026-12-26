@@ -1,0 +1,21 @@
+package com.steurendo.bordo.domain.usecases.albums
+
+import com.steurendo.bordo.domain.model.Album
+import com.steurendo.bordo.domain.model.AlbumPhoto
+import com.steurendo.bordo.domain.repository.AlbumsRepository
+import com.steurendo.bordo.domain.repository.IORepository
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+
+class UpdateAlbumUseCase @Inject constructor(
+    private val albumsRepository: AlbumsRepository,
+    private val ioRepository: IORepository
+) {
+    suspend operator fun invoke(album: Album) {
+        val previousUris =
+            albumsRepository.getAlbumStream(album.id).first().photos.map(AlbumPhoto::uriString)
+        val removedUris = previousUris - album.photos.map(AlbumPhoto::uriString).toSet()
+        albumsRepository.upsertAlbum(album)
+        removedUris.forEach { ioRepository.deletePhotoFromLocal(it) }
+    }
+}

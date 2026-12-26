@@ -60,11 +60,11 @@ This is the main thing to understand before touching any flow:
 
 The editing screens (layout definition, crop, effect selection) do not receive the album through navigation: destinations only carry indices, ids and flags. The previous screen must call `SetCurrentAlbumManagementUseCase` before navigating. The repository's `album` is `lateinit`, so reading it before it is set crashes, and it does not survive process death.
 
-`changeMode` on the destinations tells whether the editing screens are working on an already saved album (`true`, opened from the preview, saved with `UpsertAlbumUseCase`) or on a new one (`false`, saved at the end with `PersistAlbumUseCase`).
+`changeMode` on the destinations tells whether the editing screens are working on an already saved album (`true`, opened from the preview, saved with `UpdateAlbumUseCase` from the layout screen and `UpsertAlbumUseCase` from the effect screen) or on a new one (`false`, saved at the end with `PersistAlbumUseCase`).
 
 ### Photo storage
 
-Photos of a new album are picker URIs until `PersistAlbumUseCase` copies them into the app's `filesDir` and rewrites the URIs. `AddPhotosToAlbumUseCase` does the same for photos added to a saved album. `UpsertAlbumUseCase` only writes the row and copies nothing. Crops are never applied to the stored file: they are kept as a `CropMask` of fractions (0 to 1) cut from each side, and `computedWidth`/`computedHeight`/`computedAspectRatio` take it into account.
+Photos of a new album are picker URIs until `PersistAlbumUseCase` copies them into the app's `filesDir` and rewrites the URIs. `AddPhotosToAlbumUseCase` does the same for photos added to a saved album. `UpsertAlbumUseCase` only writes the row and copies nothing. `UpdateAlbumUseCase` writes the row of a saved album and deletes the files of the photos no longer in it, so use it whenever photos may have been removed. Crops are never applied to the stored file: they are kept as a `CropMask` of fractions (0 to 1) cut from each side, and `computedWidth`/`computedHeight`/`computedAspectRatio` take it into account.
 
 `ImplIORepository.getImageDimensions` applies the EXIF orientation so that its sizes match what `ImageDecoder` and Coil decode.
 

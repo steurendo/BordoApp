@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 class RemovePhotoFromAlbumUseCase @Inject constructor(
-    private val albumsRepository: AlbumsRepository
+    private val albumsRepository: AlbumsRepository,
+    private val updateAlbumUseCase: UpdateAlbumUseCase
 ) {
     suspend operator fun invoke(albumId: Int, photoIndex: Int) {
         val album = albumsRepository.getAlbumStream(albumId).first()
@@ -21,6 +22,6 @@ class RemovePhotoFromAlbumUseCase @Inject constructor(
             photos = updatedPhotos,
             referencePhotoIndex = updatedReferencePhotoIndex
         )
-        albumsRepository.upsertAlbum(updatedAlbum)
+        updateAlbumUseCase(updatedAlbum)
     }
 }

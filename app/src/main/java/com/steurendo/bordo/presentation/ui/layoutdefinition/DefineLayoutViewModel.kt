@@ -9,7 +9,7 @@ import com.steurendo.bordo.domain.usecases.album_management.GetCurrentAlbumManag
 import com.steurendo.bordo.domain.usecases.album_management.RemovePhotoFromCurrentAlbumManagementUseCase
 import com.steurendo.bordo.domain.usecases.album_management.SetCurrentAlbumManagementUseCase
 import com.steurendo.bordo.domain.usecases.album_management.SetReferencePhotoToCurrentAlbumManagementUseCase
-import com.steurendo.bordo.domain.usecases.albums.UpsertAlbumUseCase
+import com.steurendo.bordo.domain.usecases.albums.UpdateAlbumUseCase
 import com.steurendo.bordo.presentation.mapper.toDomain
 import com.steurendo.bordo.presentation.mapper.toUiModel
 import com.steurendo.bordo.presentation.navigation.destinations.DefineLayoutDestination
@@ -32,7 +32,7 @@ class DefineLayoutViewModel @AssistedInject constructor(
     private val removePhotoFromCurrentAlbumManagementUseCase: RemovePhotoFromCurrentAlbumManagementUseCase,
     private val addPhotosToCurrentAlbumManagementFromUrisUseCase: AddPhotosToCurrentAlbumManagementFromUrisUseCase,
     // Albums
-    private val upsertAlbumUseCase: UpsertAlbumUseCase,
+    private val updateAlbumUseCase: UpdateAlbumUseCase,
     // Params
     @Assisted val navKey: DefineLayoutDestination
 ) : ViewModel() {
@@ -110,6 +110,6 @@ class DefineLayoutViewModel @AssistedInject constructor(
 
     suspend fun updateAlbum() {
         setCurrentAlbumManagementUseCase.invoke(album = _uiState.value.album.toDomain())
-        upsertAlbumUseCase.invoke(album = _uiState.value.album.toDomain())
+        updateAlbumUseCase.invoke(album = _uiState.value.album.toDomain())
     }
 }
