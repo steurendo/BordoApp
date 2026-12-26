@@ -56,7 +56,7 @@ Preferences go through `PreferencesRepository`, which exposes one getter and set
 This is the main thing to understand before touching any flow:
 
 - `AlbumsRepository` (`OfflineAlbumsRepository`) holds the saved albums in Room, exposed as `Flow`s. Use cases are in `domain/usecases/albums`.
-- `AlbumManagementRepository` is an in-memory singleton holding the one album currently being created or edited. Use cases are in `domain/usecases/album_management`.
+- `AlbumManagementRepository` is a singleton holding the one album currently being created or edited, in memory and in a draft file. Use cases are in `domain/usecases/album_management`.
 
 The editing screens (layout definition, crop, effect selection) do not receive the album through navigation: destinations only carry indices, ids and flags. The previous screen must call `SetCurrentAlbumManagementUseCase` before navigating. Every `setAlbum` also writes the album to `current_album.json` in `noBackupFilesDir`, and `getAlbum` falls back to that file, so the screens can be restored after process death. Reading it when it was never set still crashes.
 
@@ -66,13 +66,15 @@ The editing screens (layout definition, crop, effect selection) do not receive t
 
 Photos of a new album are picker URIs until `PersistAlbumUseCase` copies them into the app's `filesDir` and rewrites the URIs. `AddPhotosToAlbumUseCase` does the same for photos added to a saved album. `UpsertAlbumUseCase` only writes the row and copies nothing. `UpdateAlbumUseCase` writes the row of a saved album, copying the photos just added and deleting the files of those no longer in it, so use it whenever the photos may have changed. Crops are never applied to the stored file: they are kept as a `CropMask` of fractions (0 to 1) cut from each side, and `computedWidth`/`computedHeight`/`computedAspectRatio` take it into account.
 
+Photos are chosen only through the system photo picker, so the app declares no storage or media permission. `filesDir` and the database are excluded from the cloud backup (`backup_rules.xml` and `data_extraction_rules.xml`).
+
 The functions of `IORepository` are `suspend` and switch to `Dispatchers.IO` themselves. The use cases that copy or delete files run in `NonCancellable`, because the screen that starts them may be closed before they finish.
 
 `ImplIORepository.getImageDimensions` applies the EXIF orientation so that its sizes match what `ImageDecoder` and Coil decode.
 
 ### Room
 
-There is one `albums` table; photos and effect parameters are stored as Gson JSON through type converters. Renaming fields of `AlbumPhoto`, `CropMask`, `EffectParamsParser` or the `EffectParams` subclasses, or values of `PaddingEffect`, therefore breaks existing rows without any schema change. The database uses `fallbackToDestructiveMigration`, so bumping its version without a migration wipes the user's albums.
+There is one `albums` table; photos and effect parameters are stored as Gson JSON through type converters. Renaming fields of `AlbumPhoto`, `CropMask`, `EffectParamsParser` or the `EffectParams` subclasses, or values of `PaddingEffect`, therefore breaks existing rows without any schema change. There is no destructive fallback: bumping the database version requires a hand-written `Migration`, otherwise the app crashes when it opens an existing database. `exportSchema` is off, so `AutoMigration` is not available.
 
 ### Padding effects
 
@@ -88,7 +90,7 @@ Each screen in `presentation/ui/<screen>` is split into:
 - `*Template`: stateless layout, used for previews with the data in `common/mock`.
 - `*UiState` and `*ViewModel`, plus screen-specific `components/`.
 
-Navigation 3 is used with a manually managed back stack in `BordoNavigator`; pages only expose callbacks. ViewModels that need arguments take their destination key through Hilt assisted injection (`@AssistedInject` with a `Factory`). `DefineLayoutDestination.refreshKey` makes each key unique, so that returning from the crop screen creates a new ViewModel that rereads the edited album.
+Navigation 3 is used with a manually managed back stack in `BordoNavigator`; pages only expose callbacks. ViewModels that need arguments take their destination key through Hilt assisted injection (`@AssistedInject` with a `Factory`). `DefineLayoutDestination.refreshKey` makes each key unique, so that returning from the crop screen creates a new ViewModel that rereads the edited album. Destinations without arguments must be `data object`s: Navigation 3 keys the saved state on `toString()`, which for a plain `object` changes at every process start, losing for example a pending photo picker result.
 
 Each layer has its own album model (`AlbumEntity`, `Album`, `AlbumUiModel`), converted by the functions in `data/mapper` and `presentation/mapper`. A new album field has to be added to all three and to the mappers.
 

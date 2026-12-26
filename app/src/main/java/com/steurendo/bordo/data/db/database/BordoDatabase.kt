@@ -21,7 +21,6 @@ abstract class BordoDatabase : RoomDatabase() {
         fun getDatabase(context: Context): BordoDatabase {
             return Instance ?: synchronized(this) {
                 Room.databaseBuilder(context, BordoDatabase::class.java, "item_database")
-                    .fallbackToDestructiveMigration(true)
 //                    .allowMainThreadQueries() // Uncomment this to clear the DB
                     .build()
                     .also { Instance = it }
