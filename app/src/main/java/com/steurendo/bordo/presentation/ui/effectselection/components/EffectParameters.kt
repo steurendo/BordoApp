@@ -23,7 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.steurendo.bordo.R
-import com.steurendo.bordo.app.BordoApplication.Companion.USING_LEGACY_BLUR
+import com.steurendo.bordo.presentation.common.shared_modules.USING_LEGACY_BLUR
 import com.steurendo.bordo.domain.model.BlurEffectParams
 import com.steurendo.bordo.domain.model.EffectParams
 import com.steurendo.bordo.domain.model.PaddingEffect

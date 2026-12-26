@@ -74,7 +74,7 @@ There is one `albums` table; photos and effect parameters are stored as Gson JSO
 
 ### Padding effects
 
-`utils/ImagePadding.kt` renders the exported bitmaps, and `ImplGalleryRepository.exportPhoto` uses it to write one JPEG. `GenerateAlbumToGalleryUseCase` runs the export over the album into `DCIM/Bordo/<album name>`, deleting an existing folder of the same name first. The on-screen preview is a separate Compose implementation (`FramedPhotoDisplayer`, `AdaptiveAsyncImage`), so visual changes to an effect must be made in both. Blur previews also have a legacy branch for API 31 and below (`BordoApplication.USING_LEGACY_BLUR`).
+`utils/ImagePadding.kt` renders the exported bitmaps, and `ImplGalleryRepository.exportPhoto` uses it to write one JPEG. `GenerateAlbumToGalleryUseCase` runs the export over the album into `DCIM/Bordo/<album name>`, deleting an existing folder of the same name first. The on-screen preview is a separate Compose implementation (`FramedPhotoDisplayer`, `AdaptiveAsyncImage`), so visual changes to an effect must be made in both. Blur previews also have a legacy branch for API 31 and below (`USING_LEGACY_BLUR` in `presentation/common/shared_modules`).
 
 `EffectParams` is polymorphic and is serialized through `EffectParamsParser`. Adding an effect means updating `PaddingEffect`, `EffectParams.init`, both directions of `EffectParamsParser`, `ImagePadding`, and the effect selection and preview UI.
 

@@ -25,7 +25,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.steurendo.bordo.R
-import com.steurendo.bordo.app.BordoApplication.Companion.USING_LEGACY_BLUR
+import com.steurendo.bordo.presentation.common.shared_modules.USING_LEGACY_BLUR
 import com.steurendo.bordo.utils.ImagePadding.blur
 
 @Composable

@@ -17,7 +17,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import coil.compose.AsyncImage
-import com.steurendo.bordo.app.BordoApplication.Companion.USING_LEGACY_BLUR
+import com.steurendo.bordo.presentation.common.shared_modules.USING_LEGACY_BLUR
 import com.steurendo.bordo.utils.ImagePadding.RADIUS_PER_SIZE_RATIO
 import com.steurendo.bordo.utils.ImagePadding.blur
 import com.steurendo.bordo.utils.Logger
